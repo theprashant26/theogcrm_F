@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { LogOut, Menu, ShieldCheck, Sun, Users, X } from "lucide-react";
+import { Building2, LogOut, Menu, Settings2, ShieldCheck, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
@@ -88,10 +88,23 @@ export function AppShell() {
 
 function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: string; onNavigate?: () => void; children?: React.ReactNode }) {
   const session = useSession();
-  const nav = [
-    { to: "/" as const, label: "My day", Icon: Sun, show: true },
-    { to: "/settings/members" as const, label: "Members", Icon: Users, show: can(me, "members", "view") },
-    { to: "/settings/security" as const, label: "Security", Icon: ShieldCheck, show: true },
+  const groups = [
+    {
+      label: null,
+      items: [
+        { to: "/" as const, label: "My day", Icon: Sun, show: true },
+        { to: "/leads" as const, label: "Leads", Icon: Target, show: can(me, "leads", "view") },
+        { to: "/projects" as const, label: "Projects", Icon: Building2, show: can(me, "projects", "view") },
+      ],
+    },
+    {
+      label: "Settings",
+      items: [
+        { to: "/settings/members" as const, label: "Members", Icon: Users, show: can(me, "members", "view") },
+        { to: "/settings/workspace" as const, label: "Workspace", Icon: Settings2, show: true },
+        { to: "/settings/security" as const, label: "Security", Icon: ShieldCheck, show: true },
+      ],
+    },
   ];
 
   return (
@@ -125,22 +138,27 @@ function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: 
         )}
       </div>
 
-      <nav aria-label="Main" className="mt-5 grid gap-0.5 px-3">
-        {nav
-          .filter((item) => item.show)
-          .map(({ to, label, Icon }) => (
-            <Link
-              key={to}
-              to={to}
-              onClick={onNavigate}
-              activeOptions={{ exact: true }}
-              className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
-              activeProps={{ className: "!bg-primary-soft !text-primary" }}
-            >
-              <Icon className="size-[18px]" aria-hidden="true" />
-              {label}
-            </Link>
-          ))}
+      <nav aria-label="Main" className="mt-5 grid gap-5 px-3">
+        {groups.map((group) => (
+          <div key={group.label ?? "main"} className="grid gap-0.5">
+            {group.label && <p className="px-3 pb-1 text-[13px] font-medium text-muted">{group.label}</p>}
+            {group.items
+              .filter((item) => item.show)
+              .map(({ to, label, Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  onClick={onNavigate}
+                  activeOptions={{ exact: to === "/", includeSearch: false }}
+                  className="flex h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+                  activeProps={{ className: "!bg-primary-soft !text-primary" }}
+                >
+                  <Icon className="size-[18px]" aria-hidden="true" />
+                  {label}
+                </Link>
+              ))}
+          </div>
+        ))}
       </nav>
 
       <div className="mt-auto border-t border-line p-3">

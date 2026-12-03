@@ -196,6 +196,153 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_list"];
+        put?: never;
+        /** @description 201 for a new lead. 200 with meta.re_enquiry = true when the same person asked again about the same project while their lead is still open. */
+        post: operations["leads_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["leads_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["leads_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leads_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/notes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leads_notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/stage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leads_stage_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/timeline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_timeline_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/assignees": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The members this person may hand leads to. */
+        get: operations["leads_assignees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["leads_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/leads/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Counts for My day: the member's own open leads. */
+        get: operations["leads_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -254,6 +401,70 @@ export interface paths {
         };
         /** @description Everything a role can contain, for the role editor. */
         get: operations["permissions_registry_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipelines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pipelines_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["projects_list"];
+        put?: never;
+        post: operations["projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["projects_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["projects_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/reasons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reasons_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -362,6 +573,13 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        AssignRequest: {
+            /**
+             * Format: uuid
+             * @description null leaves the lead unassigned.
+             */
+            owner_id: string | null;
+        };
         Authenticated: {
             status: components["schemas"]["AuthenticatedStatusEnum"];
             access_token: string;
@@ -392,6 +610,15 @@ export interface components {
                 [key: string]: boolean;
             };
         };
+        /**
+         * @description * `open` - Open
+         *     * `qualified` - Qualified
+         *     * `won` - Won
+         *     * `lost` - Lost
+         *     * `disqualified` - Disqualified
+         * @enum {string}
+         */
+        CategoryEnum: "open" | "qualified" | "won" | "lost" | "disqualified";
         ChallengeRefRequest: {
             /** Format: uuid */
             challenge_id: string;
@@ -410,15 +637,123 @@ export interface components {
             /** Format: date-time */
             time: string;
         };
-        /**
-         * @description * `member` - Member
-         *     * `partner` - Partner (agency)
-         * @enum {string}
-         */
-        KindEnum: "member" | "partner";
         Labelled: {
             key: string;
             label: string;
+        };
+        /** @description A lead as the viewer may see it: contact details pass through their field rules. */
+        Lead: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description Readable number, shown as L-<number>. */
+            readonly number: number;
+            readonly name: string;
+            readonly phone: string | null;
+            readonly email: string | null;
+            readonly masked: string[];
+            /** Format: uuid */
+            readonly contact_id: string;
+            readonly project: components["schemas"]["ProjectRef"] | null;
+            /** Format: uuid */
+            readonly pipeline_id: string;
+            readonly stage: components["schemas"]["Stage"];
+            readonly reason: components["schemas"]["Reason"] | null;
+            readonly owner: components["schemas"]["MemberRef"] | null;
+            readonly source: components["schemas"]["SourceEnum"];
+            /** @description Campaign, form or portal name. */
+            readonly source_detail: string;
+            readonly city: string;
+            readonly budget: string;
+            readonly notes: string;
+            readonly custom: unknown;
+            /** Format: date-time */
+            readonly next_follow_up_at: string | null;
+            /** Format: date-time */
+            readonly received_at: string;
+            /** Format: date-time */
+            readonly stage_changed_at: string;
+            /**
+             * Format: date-time
+             * @description First stage change or note by a person.
+             */
+            readonly first_worked_at: string | null;
+            /** Format: date-time */
+            readonly qualified_by_delay_at: string | null;
+            /** Format: date-time */
+            readonly closed_at: string | null;
+            readonly enquiry_count: number;
+            /** Format: date-time */
+            readonly last_enquiry_at: string;
+            /** @description Raised on every change; sent back in If-Match. */
+            readonly version: number;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        LeadCreateRequest: {
+            /** @default  */
+            name: string;
+            /** @default  */
+            phone: string;
+            email?: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            /** @default manual */
+            source: components["schemas"]["SourceEnum"];
+            /** @default  */
+            source_detail: string;
+            /** @default  */
+            city: string;
+            /** @default  */
+            budget: string;
+            /** @default  */
+            notes: string;
+            /**
+             * Format: uuid
+             * @description Leave out to own the lead yourself.
+             */
+            owner_id?: string | null;
+            /** Format: date-time */
+            next_follow_up_at?: string | null;
+            custom?: {
+                [key: string]: unknown;
+            };
+        };
+        LeadEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["LeadEventKindEnum"];
+            text: string;
+            data: unknown;
+            readonly actor: components["schemas"]["MemberRef"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `created` - Lead created
+         *     * `re_enquiry` - Enquired again
+         *     * `stage_changed` - Stage changed
+         *     * `assigned` - Owner changed
+         *     * `updated` - Details updated
+         *     * `follow_up` - Follow-up set
+         *     * `note` - Note
+         *     * `qualified_by_delay` - Qualified by delay
+         *     * `deleted` - Deleted
+         * @enum {string}
+         */
+        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "qualified_by_delay" | "deleted";
+        LeadSettings: {
+            qualify_by_delay_enabled: boolean;
+            qualify_by_delay_hours: number;
+        };
+        LeadSummary: {
+            my_open: number;
+            overdue: number;
+            due_today: number;
+            unworked: number;
+            /** @description Only for members who see every lead. */
+            unassigned: number | null;
         };
         LoginRequest: {
             /** Format: email */
@@ -450,6 +785,11 @@ export interface components {
             /** Format: uuid */
             manager_id?: string | null;
         };
+        MemberRef: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+        };
         /**
          * @description * `active` - active
          *     * `disabled` - disabled
@@ -461,7 +801,7 @@ export interface components {
             readonly id: string;
             readonly user: components["schemas"]["User"];
             status: components["schemas"]["MembershipStatusEnum"];
-            kind: components["schemas"]["KindEnum"];
+            kind: components["schemas"]["MembershipKindEnum"];
             title: string;
             /** Format: uuid */
             readonly manager_id: string | null;
@@ -470,6 +810,12 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        /**
+         * @description * `member` - Member
+         *     * `partner` - Partner (agency)
+         * @enum {string}
+         */
+        MembershipKindEnum: "member" | "partner";
         /**
          * @description * `active` - Active
          *     * `invited` - Invited
@@ -481,6 +827,9 @@ export interface components {
             key: string;
             label: string;
             actions: string[];
+        };
+        NoteRequest: {
+            text: string;
         };
         OtpRequired: {
             status: components["schemas"]["OtpRequiredStatusEnum"];
@@ -495,6 +844,20 @@ export interface components {
          * @enum {string}
          */
         OtpRequiredStatusEnum: "otp_required";
+        PaginatedLeadEventList: {
+            data: components["schemas"]["LeadEvent"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
+        PaginatedLeadList: {
+            data: components["schemas"]["Lead"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
         PaginatedMembershipList: {
             data: components["schemas"]["Membership"][];
             meta: {
@@ -509,12 +872,48 @@ export interface components {
                 prev_cursor: string | null;
             };
         };
+        PatchedLeadSettingsRequest: {
+            qualify_by_delay_enabled?: boolean;
+            qualify_by_delay_hours?: number;
+        };
+        PatchedLeadUpdateRequest: {
+            name?: string;
+            phone?: string;
+            email?: string;
+            /** Format: uuid */
+            project_id?: string | null;
+            source_detail?: string;
+            city?: string;
+            budget?: string;
+            notes?: string;
+            /** Format: date-time */
+            next_follow_up_at?: string | null;
+            custom?: {
+                [key: string]: unknown;
+            };
+        };
         PatchedMemberUpdateRequest: {
             title?: string;
             status?: components["schemas"]["MemberUpdateStatusEnum"];
             /** Format: uuid */
             manager_id?: string | null;
             role_keys?: string[];
+        };
+        PatchedProjectRequest: {
+            name?: string;
+            /** @description Short label, e.g. MIGSUN-ROHINI. */
+            code?: string;
+            /** @description e.g. Plots, Apartments, Villas. */
+            category?: string;
+            city?: string;
+            location?: string;
+            price_range?: string;
+            description?: string;
+            /** @description Added to the WhatsApp greeting for this project's leads. */
+            pitch?: string;
+            status?: components["schemas"]["ProjectStatusEnum"];
+            aliases?: string[];
+            shared_with_ids?: string[];
         };
         PatchedRoleRequest: {
             key?: string;
@@ -534,6 +933,77 @@ export interface components {
             currency?: string;
             locale?: string;
         };
+        Pipeline: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            is_default: boolean;
+            readonly stages: components["schemas"]["Stage"][];
+        };
+        Project: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Short label, e.g. MIGSUN-ROHINI. */
+            code: string;
+            /** @description e.g. Plots, Apartments, Villas. */
+            category: string;
+            city: string;
+            location: string;
+            price_range: string;
+            description: string;
+            /** @description Added to the WhatsApp greeting for this project's leads. */
+            pitch: string;
+            status: components["schemas"]["ProjectStatusEnum"];
+            aliases: string[];
+            shared_with_ids: string[];
+            readonly open_lead_count: number;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ProjectRef: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** @description Short label, e.g. MIGSUN-ROHINI. */
+            code: string;
+            /** @description Added to the WhatsApp greeting for this project's leads. */
+            pitch: string;
+        };
+        ProjectRequest: {
+            name: string;
+            /** @description Short label, e.g. MIGSUN-ROHINI. */
+            code?: string;
+            /** @description e.g. Plots, Apartments, Villas. */
+            category?: string;
+            city?: string;
+            location?: string;
+            price_range?: string;
+            description?: string;
+            /** @description Added to the WhatsApp greeting for this project's leads. */
+            pitch?: string;
+            status?: components["schemas"]["ProjectStatusEnum"];
+            aliases?: string[];
+            shared_with_ids?: string[];
+        };
+        /**
+         * @description * `active` - Active
+         *     * `archived` - Archived
+         * @enum {string}
+         */
+        ProjectStatusEnum: "active" | "archived";
+        Reason: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["ReasonKindEnum"];
+            label: string;
+        };
+        /**
+         * @description * `lost` - Lost
+         *     * `disqualified` - Disqualified
+         * @enum {string}
+         */
+        ReasonKindEnum: "lost" | "disqualified";
         RefreshRequest: {
             /** @description Mobile apps only. Web apps use the cookie. */
             refresh_token?: string;
@@ -587,6 +1057,39 @@ export interface components {
             /** Format: date-time */
             expires_at: string;
             readonly current: boolean;
+        };
+        /**
+         * @description * `meta_ads` - Meta ads
+         *     * `google_ads` - Google ads
+         *     * `website` - Website
+         *     * `portal` - Listing portal
+         *     * `whatsapp` - WhatsApp
+         *     * `call` - Phone call
+         *     * `walk_in` - Walk-in
+         *     * `referral` - Referral
+         *     * `partner` - Channel partner
+         *     * `import` - Import
+         *     * `api` - API
+         *     * `manual` - Added by hand
+         *     * `other` - Other
+         * @enum {string}
+         */
+        SourceEnum: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+        Stage: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            category: components["schemas"]["CategoryEnum"];
+            /** Format: int64 */
+            order: number;
+        };
+        StageMoveRequest: {
+            /** Format: uuid */
+            stage_id: string;
+            /** Format: uuid */
+            reason_id?: string | null;
+            /** @default  */
+            note: string;
         };
         StepUpResult: {
             status: components["schemas"]["StepUpResultStatusEnum"];
@@ -957,6 +1460,370 @@ export interface operations {
             };
         };
     };
+    leads_list: {
+        parameters: {
+            query?: {
+                category?: ("disqualified" | "lost" | "open" | "qualified" | "won")[];
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description 'today' and 'due' use the workspace's day. */
+                follow_up?: "due" | "none" | "overdue" | "scheduled" | "today" | "upcoming";
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description Member id, 'me' or 'none'. */
+                owner?: string;
+                /** @description Project id, or 'none'. */
+                project?: string;
+                /** @description Name, email, phone (4+ digits) or lead number (L-1024). */
+                q?: string;
+                qualified_by_delay?: boolean;
+                /** @description ISO 8601 date-time. */
+                received_after?: string;
+                /** @description ISO 8601 date-time. */
+                received_before?: string;
+                /** @description next_follow_up_at needs a follow_up filter. */
+                sort?: "-created_at" | "-received_at" | "-stage_changed_at" | "created_at" | "next_follow_up_at";
+                source?: "api" | "call" | "google_ads" | "import" | "manual" | "meta_ads" | "other" | "partner" | "portal" | "referral" | "walk_in" | "website" | "whatsapp";
+                /** @description Stage ids. */
+                stage?: string[];
+                /** @description open = not won, lost or disqualified. */
+                status?: "closed" | "open";
+                /** @description Only leads nobody has worked yet. */
+                unworked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLeadList"];
+                };
+            };
+        };
+    };
+    leads_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LeadCreateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    leads_partial_update: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The lead's current `version`. */
+                "If-Match": string;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLeadUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_assign_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_notes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadEvent"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_stage_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The lead's current `version`. */
+                "If-Match": string;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StageMoveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_timeline_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLeadEventList"];
+                };
+            };
+        };
+    };
+    leads_assignees_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MemberRef"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSettings"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLeadSettingsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSettings"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSummary"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     me_retrieve: {
         parameters: {
             query?: never;
@@ -1097,6 +1964,172 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Registry"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    pipelines_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Pipeline"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    projects_list: {
+        parameters: {
+            query?: {
+                status?: "active" | "archived";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Project"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    projects_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Project"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    projects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Project"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    projects_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    projects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProjectRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Project"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reasons_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Reason"][];
                         meta: Record<string, never>;
                     };
                 };

@@ -6,6 +6,13 @@ export function initials(name: string): string {
   return (first + last).toUpperCase();
 }
 
+/** +919811012345 -> +91 98110 12345. Other countries and masked numbers are shown as they are. */
+export function formatPhone(value: string | null | undefined): string {
+  if (!value) return "";
+  const india = /^\+91(\d{5})(\d{5})$/.exec(value);
+  return india ? `+91 ${india[1]} ${india[2]}` : value;
+}
+
 export function greeting(date: Date, timeZone: string): string {
   const hour = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone }).format(date));
   if (hour < 12) return "Good morning";
