@@ -1,8 +1,9 @@
-import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
+import { Link, Outlet, useLocation } from "@tanstack/react-router";
 import { BarChart3, Bell, Building2, ListChecks, ScrollText, CalendarCheck, Clock, LogOut, Menu, Plug, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
+import { RedirectOnce } from "../../app/RedirectOnce";
 import { useSession } from "../../app/session-context";
 import { Avatar } from "../../design-system/Avatar";
 import { Button } from "../../design-system/Button";
@@ -20,7 +21,11 @@ export function AppShell() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   if (session.status === "booting") return <FullPageLoader />;
-  if (session.status === "signed_out") return <Navigate to="/login" search={{ redirect: location.href }} replace />;
+  if (session.status === "signed_out") {
+    // Never send someone back to the sign-in page itself after signing in.
+    const back = location.pathname.startsWith("/login") ? undefined : location.href;
+    return <RedirectOnce to="/login" search={{ redirect: back }} />;
+  }
   if (session.meError) {
     return (
       <Notice title="We couldn't open your workspace" body={session.meError.message}>

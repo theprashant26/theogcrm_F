@@ -1,4 +1,4 @@
-import { Navigate, useSearch } from "@tanstack/react-router";
+import { useSearch } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 
 import { api, unwrap } from "../../api/client";
@@ -7,6 +7,7 @@ import type { OtpRequired } from "../../api/types";
 import { useSession } from "../../app/session-context";
 import { Button } from "../../design-system/Button";
 import { Field } from "../../design-system/Field";
+import { RedirectOnce } from "../../app/RedirectOnce";
 import { FullPageLoader } from "../../design-system/Loader";
 import { Logo } from "../../design-system/Logo";
 import { Alert } from "../../design-system/Panel";
@@ -20,7 +21,7 @@ export function LoginPage() {
   if (session.status === "booting") return <FullPageLoader />;
   if (session.status === "signed_in") {
     // redirect is checked to be a same-site path by the route's validateSearch.
-    return <Navigate to={(redirect ?? "/") as "/"} replace />;
+    return <RedirectOnce href={redirect ?? "/"} />;
   }
 
   return (
