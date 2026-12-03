@@ -42,11 +42,12 @@ export function Alert({ tone = "danger", children }: { tone?: "danger" | "info";
   );
 }
 
-export function Chip({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "primary" | "success" }) {
+export function Chip({ children, tone = "neutral" }: { children: ReactNode; tone?: "neutral" | "primary" | "success" | "danger" }) {
   const tones = {
     neutral: "bg-canvas text-ink border border-line",
     primary: "bg-primary-soft text-primary",
     success: "bg-success/15 text-ink",
+    danger: "bg-danger-soft text-danger",
   };
   return <span className={cx("inline-flex items-center rounded-full px-2.5 py-0.5 text-[13px] font-medium whitespace-nowrap", tones[tone])}>{children}</span>;
 }

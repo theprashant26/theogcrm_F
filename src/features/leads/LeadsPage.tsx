@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Plus, Search } from "lucide-react";
+import { Plus, Search, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { api, unwrapPage } from "../../api/client";
@@ -9,6 +9,7 @@ import type { Lead } from "../../api/types";
 import { useSession } from "../../app/session-context";
 import { DelayBadge, StageBadge, ToneText } from "../../design-system/Badges";
 import { Button } from "../../design-system/Button";
+import { buttonClass } from "../../design-system/buttonStyles";
 import { cx } from "../../design-system/cx";
 import { Select } from "../../design-system/Inputs";
 import { Alert, PageHeader, Panel } from "../../design-system/Panel";
@@ -61,11 +62,19 @@ export function LeadsPage() {
         title="Leads"
         description="Every enquiry you can see, newest first."
         action={
-          can(me, "leads", "create") &&
           !adding && (
-            <Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
-              New lead
-            </Button>
+            <div className="flex gap-2">
+              {can(me, "leads", "import") && (
+                <Link to="/leads/import" className={buttonClass("secondary")}>
+                  <Upload className="size-4" /> Import
+                </Link>
+              )}
+              {can(me, "leads", "create") && (
+                <Button icon={<Plus className="size-4" />} onClick={() => setAdding(true)}>
+                  New lead
+                </Button>
+              )}
+            </div>
           )
         }
       />

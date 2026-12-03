@@ -357,6 +357,275 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/hooks/in/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Send a lead as query parameters (for IVR and missed-call services that only call URLs) */
+        get: operations["hooks_in_retrieve"];
+        put?: never;
+        /** Send a lead (JSON, a list of up to 100, or a form post) */
+        post: operations["hooks_in_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/hooks/meta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Meta's subscription check
+         * @description Meta's webhook for Lead Ads: one address for every workspace.
+         */
+        get: operations["hooks_meta_retrieve"];
+        put?: never;
+        /** @description Meta's webhook for Lead Ads: one address for every workspace. */
+        post: operations["hooks_meta_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_list"];
+        put?: never;
+        post: operations["imports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["imports_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["imports_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/imports/{job_id}/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A dry run over every row. Nothing is saved. */
+        post: operations["imports_check_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{job_id}/run": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["imports_run_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/{job_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Removes the leads the import created, except ones somebody has worked since. */
+        post: operations["imports_undo_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake-events/{event_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["intake_events_replay_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/intake/fields": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The CRM fields an incoming field can be matched to. */
+        get: operations["intake_fields_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lead_sources_list"];
+        put?: never;
+        post: operations["lead_sources_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lead_sources_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["lead_sources_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["lead_sources_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["lead_sources_events_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}/meta/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Fetches the page's recent leads now, instead of waiting for the 15-minute sync. */
+        post: operations["lead_sources_meta_sync_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}/replay-failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["lead_sources_replay_failed_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}/rotate-key": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description A new address for the source. The old one stops working at once. */
+        post: operations["lead_sources_rotate_key_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/lead-sources/{source_id}/try": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description What a sample would become, with nothing saved. */
+        post: operations["lead_sources_try_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -1122,10 +1391,135 @@ export interface components {
             challenge_id: string;
             code: string;
         };
+        CrmField: {
+            key: string;
+            label: string;
+        };
         Health: {
             status: string;
             /** Format: date-time */
             time: string;
+        };
+        HookEvent: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["InboundEventStatusEnum"];
+            /** @description Already received with this id; nothing new was made. */
+            duplicate: boolean;
+        };
+        HookResult: {
+            accepted: number;
+            events: components["schemas"]["HookEvent"][];
+        };
+        ImportCheck: {
+            mapping: {
+                [key: string]: string;
+            };
+            counts: components["schemas"]["ImportCheckCounts"];
+            problems: components["schemas"]["RowMessage"][];
+            unknown_projects: string[];
+            unknown_owners: string[];
+            preview: components["schemas"]["ImportPreviewRow"][];
+        };
+        ImportCheckCounts: {
+            rows: number;
+            ready: number;
+            problems: number;
+            repeats_in_file: number;
+            existing_contacts: number;
+        };
+        ImportCounts: {
+            created?: number;
+            re_enquiry?: number;
+            failed?: number;
+            ignored?: number;
+            removed?: number;
+            kept?: number;
+        };
+        ImportJob: {
+            /** Format: uuid */
+            readonly id: string;
+            file_name: string;
+            status: components["schemas"]["ImportJobStatusEnum"];
+            headers: string[];
+            /** Format: int64 */
+            row_count: number;
+            sample: string[][];
+            mapping: {
+                [key: string]: string;
+            };
+            readonly project: components["schemas"]["ProjectRef"] | null;
+            lead_source: components["schemas"]["SourceEnum"];
+            source_detail: string;
+            auto_assign: boolean;
+            readonly owner: components["schemas"]["MemberRef"] | null;
+            readonly created_by: components["schemas"]["MemberRef"] | null;
+            counts: components["schemas"]["ImportCounts"];
+            errors: components["schemas"]["RowMessage"][];
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            finished_at: string | null;
+            /** Format: date-time */
+            undone_at: string | null;
+        };
+        /**
+         * @description * `uploaded` - Ready to check
+         *     * `running` - Importing
+         *     * `done` - Imported
+         *     * `failed` - Failed
+         *     * `undone` - Undone
+         * @enum {string}
+         */
+        ImportJobStatusEnum: "uploaded" | "running" | "done" | "failed" | "undone";
+        ImportPreviewRow: {
+            row: number;
+            name: string;
+            phone: string;
+            email: string;
+            project: string;
+            city: string;
+            source_detail: string;
+        };
+        ImportUploadRequest: {
+            /** Format: binary */
+            file: string;
+        };
+        InboundEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly source_id: string | null;
+            /** Format: uuid */
+            readonly import_job_id: string | null;
+            /** @description The sender's own id; repeats are ignored. */
+            external_id: string;
+            payload: unknown;
+            status: components["schemas"]["InboundEventStatusEnum"];
+            /** @description created or re_enquiry */
+            outcome: string;
+            /** Format: uuid */
+            readonly lead_id: string | null;
+            readonly lead_number: number | null;
+            error: string;
+            warnings: string[];
+            /** Format: int64 */
+            attempts: number;
+            /** Format: date-time */
+            processed_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `received` - Received
+         *     * `processed` - Processed
+         *     * `failed` - Failed
+         *     * `ignored` - Ignored
+         * @enum {string}
+         */
+        InboundEventStatusEnum: "received" | "processed" | "failed" | "ignored";
+        IntakeFields: {
+            fields: components["schemas"]["CrmField"][];
         };
         Labelled: {
             key: string;
@@ -1260,6 +1654,75 @@ export interface components {
             qualify_by_delay_enabled: boolean;
             qualify_by_delay_hours: number;
         };
+        LeadSource: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            kind: components["schemas"]["LeadSourceKindEnum"];
+            /** @description The secret part of the source's URL. */
+            key: string;
+            readonly url: string;
+            is_active: boolean;
+            readonly project: components["schemas"]["ProjectRef"] | null;
+            lead_source: components["schemas"]["SourceEnum"];
+            source_detail: string;
+            /** @description Hand new leads to the distribution rules. */
+            auto_assign: boolean;
+            mapping: {
+                [key: string]: string;
+            };
+            /** @description Website forms: where to send the visitor afterwards. */
+            redirect_url: string;
+            allowed_origins: string[];
+            readonly meta: components["schemas"]["MetaStatus"] | null;
+            readonly stats: components["schemas"]["SourceStats"];
+            /** Format: date-time */
+            last_event_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        LeadSourceInputRequest: {
+            name: string;
+            /**
+             * @description Only when creating.
+             *
+             *     * `webhook` - Webhook
+             *     * `website` - Website form
+             *     * `meta` - Meta Lead Ads
+             */
+            kind: components["schemas"]["LeadSourceKindEnum"];
+            is_active?: boolean;
+            /** Format: uuid */
+            project_id?: string | null;
+            lead_source?: components["schemas"]["SourceEnum"];
+            source_detail?: string;
+            auto_assign?: boolean;
+            /** @description {crm field: incoming} */
+            mapping?: {
+                [key: string]: string;
+            };
+            redirect_url?: string;
+            allowed_origins?: string[];
+            /** @description Meta page id. */
+            page_id?: string;
+            /** @description Meta page token. Never shown. */
+            page_token?: string;
+        };
+        /**
+         * @description * `webhook` - Webhook
+         *     * `website` - Website form
+         *     * `meta` - Meta Lead Ads
+         * @enum {string}
+         */
+        LeadSourceKindEnum: "webhook" | "website" | "meta";
+        LeadSourceTryRequest: {
+            /** @description A sample of what the sender posts. */
+            payload: unknown;
+            /** @description Try a mapping before saving it. Leave out to use the source's own. */
+            mapping?: {
+                [key: string]: string;
+            };
+        };
         LeadSummary: {
             my_open: number;
             overdue: number;
@@ -1340,6 +1803,21 @@ export interface components {
          * @enum {string}
          */
         MembershipStatusEnum: "active" | "invited" | "disabled";
+        MetaStatus: {
+            page_id: string;
+            page_name: string;
+            has_token: boolean;
+            last_sync_at: string | null;
+            last_sync_error: string;
+            webhook_url: string;
+            /** @description The server has Meta's app secret and verify token. */
+            webhook_ready: boolean;
+        };
+        MetaSyncResult: {
+            found: number;
+            new: number;
+            retried: number;
+        };
         Module: {
             key: string;
             label: string;
@@ -1363,6 +1841,20 @@ export interface components {
         OtpRequiredStatusEnum: "otp_required";
         PaginatedAppointmentList: {
             data: components["schemas"]["Appointment"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
+        PaginatedImportJobList: {
+            data: components["schemas"]["ImportJob"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
+        PaginatedInboundEventList: {
+            data: components["schemas"]["InboundEvent"][];
             meta: {
                 next_cursor: string | null;
                 prev_cursor: string | null;
@@ -1431,9 +1923,48 @@ export interface components {
             fallback_owner_id?: string | null;
             members?: components["schemas"]["RuleMemberInputRequest"][];
         };
+        PatchedImportUpdateRequest: {
+            mapping?: {
+                [key: string]: string;
+            };
+            /** Format: uuid */
+            project_id?: string | null;
+            lead_source?: components["schemas"]["SourceEnum"];
+            source_detail?: string;
+            auto_assign?: boolean;
+            /** Format: uuid */
+            owner_id?: string | null;
+        };
         PatchedLeadSettingsRequest: {
             qualify_by_delay_enabled?: boolean;
             qualify_by_delay_hours?: number;
+        };
+        PatchedLeadSourceInputRequest: {
+            name?: string;
+            /**
+             * @description Only when creating.
+             *
+             *     * `webhook` - Webhook
+             *     * `website` - Website form
+             *     * `meta` - Meta Lead Ads
+             */
+            kind?: components["schemas"]["LeadSourceKindEnum"];
+            is_active?: boolean;
+            /** Format: uuid */
+            project_id?: string | null;
+            lead_source?: components["schemas"]["SourceEnum"];
+            source_detail?: string;
+            auto_assign?: boolean;
+            /** @description {crm field: incoming} */
+            mapping?: {
+                [key: string]: string;
+            };
+            redirect_url?: string;
+            allowed_origins?: string[];
+            /** @description Meta page id. */
+            page_id?: string;
+            /** @description Meta page token. Never shown. */
+            page_token?: string;
         };
         PatchedLeadUpdateRequest: {
             name?: string;
@@ -1588,6 +2119,11 @@ export interface components {
             field_modes: string[];
             fields: components["schemas"]["Labelled"][];
         };
+        ReplayResult: {
+            replayed: number;
+            processed: number;
+            failed: number;
+        };
         RevokedCount: {
             revoked: number;
         };
@@ -1617,6 +2153,10 @@ export interface components {
             description?: string;
             permissions?: unknown;
             field_rules?: unknown;
+        };
+        RowMessage: {
+            row: number;
+            message: string;
         };
         RuleMember: {
             member: components["schemas"]["MemberRef"];
@@ -1669,6 +2209,12 @@ export interface components {
          * @enum {string}
          */
         SourceEnum: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+        SourceStats: {
+            total: number;
+            processed: number;
+            failed: number;
+            ignored: number;
+        };
         Stage: {
             /** Format: uuid */
             readonly id: string;
@@ -1723,6 +2269,27 @@ export interface components {
             name: string;
             description?: string;
             member_ids?: string[];
+        };
+        TryResult: {
+            /** @description Incoming fields, flattened. */
+            fields: {
+                [key: string]: string;
+            };
+            mapping: {
+                [key: string]: string;
+            };
+            values: {
+                [key: string]: string;
+            };
+            phone: string;
+            email: string;
+            project: components["schemas"]["ProjectRef"] | null;
+            extras: {
+                [key: string]: string;
+            };
+            spam: boolean;
+            warnings: string[];
+            problems: string[];
         };
         User: {
             /** Format: uuid */
@@ -2449,6 +3016,581 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Health"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    hooks_in_retrieve: {
+        parameters: {
+            query?: {
+                name?: string;
+                phone?: string;
+            };
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HookResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    hooks_in_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    [key: string]: unknown;
+                };
+                "application/x-www-form-urlencoded": {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HookResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    hooks_meta_retrieve: {
+        parameters: {
+            query?: {
+                "hub.challenge"?: string;
+                "hub.mode"?: string;
+                "hub.verify_token"?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/plain": {
+                        data: string;
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    hooks_meta_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["HookResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedImportJobList"];
+                };
+            };
+        };
+    };
+    imports_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportUploadRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedImportUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_check_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportCheck"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_run_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    imports_undo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ImportJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    intake_events_replay_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InboundEvent"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    intake_fields_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["IntakeFields"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSource"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadSourceInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSource"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSource"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    lead_sources_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedLeadSourceInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSource"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_events_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                status?: "failed" | "ignored" | "processed" | "received";
+            };
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedInboundEventList"];
+                };
+            };
+        };
+    };
+    lead_sources_meta_sync_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["MetaSyncResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_replay_failed_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReplayResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_rotate_key_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["LeadSource"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    lead_sources_try_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LeadSourceTryRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TryResult"];
                         meta: Record<string, never>;
                     };
                 };

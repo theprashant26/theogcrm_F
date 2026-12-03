@@ -121,7 +121,7 @@ const FIELD_LABEL: Record<string, string> = {
 export function describeEvent(event: LeadEvent): string {
   const d = (event.data ?? {}) as Record<string, unknown>;
   const source = SOURCE_LABEL[d.source as Source] ?? "unknown source";
-  const detail = d.source_detail ? ` · ${d.source_detail}` : "";
+  const detail = (d.source_detail ? ` · ${d.source_detail}` : "") + (d.via ? ` · ${d.via}` : "");
   switch (event.kind) {
     case "created":
       return `Lead created from ${source}${detail}`;

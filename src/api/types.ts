@@ -42,3 +42,16 @@ export type RuleMember = Schemas["RuleMember"];
 export type Strategy = Schemas["StrategyEnum"];
 export type Preview = Schemas["Preview"];
 export type Availability = Schemas["Availability"];
+
+export type LeadSource = Schemas["LeadSource"];
+export type LeadSourceInput = Schemas["LeadSourceInputRequest"];
+export type LeadSourceUpdate = Schemas["PatchedLeadSourceInputRequest"];
+export type LeadSourceKind = Schemas["LeadSourceKindEnum"];
+export type InboundEvent = Schemas["InboundEvent"];
+export type InboundEventStatus = Schemas["InboundEventStatusEnum"];
+export type TryResult = Schemas["TryResult"];
+export type CrmField = Schemas["CrmField"];
+export type ImportJob = Schemas["ImportJob"];
+export type ImportJobStatus = Schemas["ImportJobStatusEnum"];
+export type ImportCheck = Schemas["ImportCheck"];
+export type ImportUpdate = Schemas["PatchedImportUpdateRequest"];

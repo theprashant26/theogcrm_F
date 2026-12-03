@@ -53,6 +53,7 @@ describe("describeEvent", () => {
     expect(describeEvent(event("created", { source: "meta_ads", source_detail: "Diwali form" }))).toBe(
       "Lead created from Meta ads · Diwali form",
     );
+    expect(describeEvent(event("re_enquiry", { source: "import", via: "expo-leads.csv" }))).toBe("Enquired again via Import · expo-leads.csv");
     expect(describeEvent(event("qualified_by_delay", { hours: 48 }))).toBe("Counted as qualified: not worked within 48 hours");
     expect(describeEvent(event("updated", { fields: ["city", "source_detail"] }))).toBe("Updated city, source detail");
   });

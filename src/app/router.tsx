@@ -1,10 +1,9 @@
-import { Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/react-router";
+import { Outlet, createRootRoute, createRoute, createRouter, lazyRouteComponent } from "@tanstack/react-router";
 
 import { LoginPage } from "../features/auth/LoginPage";
 import { HomePage } from "../features/home/HomePage";
 import { LeadPage } from "../features/leads/LeadPage";
 import { AvailabilityPage } from "../features/distribution/AvailabilityPage";
-import { DistributionPage } from "../features/distribution/DistributionPage";
 import { LeadsPage } from "../features/leads/LeadsPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { MembersPage } from "../features/settings/MembersPage";
@@ -16,6 +15,12 @@ import { NotFound } from "../features/shell/NotFound";
 import { isLeadView, type LeadView } from "../lib/leadViews";
 import { safeRedirect } from "../lib/redirect";
 import { isVisitTab, type VisitTab } from "../lib/visitTabs";
+
+// Set-up screens most people rarely open load on first visit, keeping the everyday bundle small.
+const ImportPage = lazyRouteComponent(() => import("../features/intake/ImportPage"), "ImportPage");
+const LeadSourcesPage = lazyRouteComponent(() => import("../features/intake/LeadSourcesPage"), "LeadSourcesPage");
+const LeadSourcePage = lazyRouteComponent(() => import("../features/intake/LeadSourcePage"), "LeadSourcePage");
+const DistributionPage = lazyRouteComponent(() => import("../features/distribution/DistributionPage"), "DistributionPage");
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : undefined);
 
@@ -46,6 +51,12 @@ const leadsRoute = createRoute({
   component: LeadsPage,
 });
 const leadRoute = createRoute({ getParentRoute: () => appRoute, path: "/leads/$leadId", component: LeadPage });
+const importRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/leads/import",
+  validateSearch: (search: Record<string, unknown>): { job?: string } => ({ job: text(search.job) }),
+  component: ImportPage,
+});
 const visitsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/visits",
@@ -61,10 +72,26 @@ const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/set
 const distributionRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/distribution", component: DistributionPage });
 const availabilityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/availability", component: AvailabilityPage });
 const securityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/security", component: SecurityPage });
+const leadSourcesRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/lead-sources", component: LeadSourcesPage });
+const leadSourceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/lead-sources/$sourceId", component: LeadSourcePage });
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([homeRoute, leadsRoute, leadRoute, visitsRoute, projectsRoute, membersRoute, workspaceRoute, distributionRoute, availabilityRoute, securityRoute]),
+  appRoute.addChildren([
+    homeRoute,
+    leadsRoute,
+    importRoute,
+    leadRoute,
+    visitsRoute,
+    projectsRoute,
+    membersRoute,
+    workspaceRoute,
+    distributionRoute,
+    availabilityRoute,
+    leadSourcesRoute,
+    leadSourceRoute,
+    securityRoute,
+  ]),
 ]);
 
 export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFound });
