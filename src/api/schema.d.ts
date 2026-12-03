@@ -904,6 +904,123 @@ export interface paths {
         patch: operations["members_partial_update"];
         trace?: never;
     };
+    "/api/v1/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notifications_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/{notification_id}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notifications_read_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/actions/snooze": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description The alert's "Snooze 15 min" button. The service worker has no sign-in, so the alert carries a
+         *     signed token that can only snooze that one notification, for two days.
+         */
+        post: operations["notifications_actions_snooze_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["notifications_read_all_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notifications_settings_retrieve"];
+        put: operations["notifications_settings_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["notifications_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notifications/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends yourself a test, pushed to every signed-in browser whatever your settings say. */
+        post: operations["notifications_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions/registry": {
         parameters: {
             query?: never;
@@ -967,6 +1084,56 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/push-subscriptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Saves this browser's push subscription for the signed-in user (one per browser). */
+        post: operations["push_subscriptions_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push-subscriptions/{subscription_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["push_subscriptions_destroy"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/push-subscriptions/remove": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Forgets this browser (by its endpoint), e.g. when alerts are turned off or on sign-out. */
+        post: operations["push_subscriptions_remove_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/reasons": {
@@ -1085,6 +1252,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ActionTokenRequest: {
+            token: string;
+        };
         Appointment: {
             /** Format: uuid */
             readonly id: string;
@@ -1395,6 +1565,16 @@ export interface components {
             key: string;
             label: string;
         };
+        Device: {
+            /** Format: uuid */
+            readonly id: string;
+            user_agent: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            last_success_at: string | null;
+            readonly current: boolean;
+        };
         Health: {
             status: string;
             /** Format: date-time */
@@ -1520,6 +1700,12 @@ export interface components {
         InboundEventStatusEnum: "received" | "processed" | "failed" | "ignored";
         IntakeFields: {
             fields: components["schemas"]["CrmField"][];
+        };
+        KindSetting: {
+            key: components["schemas"]["NotificationKindEnum"];
+            label: string;
+            help: string;
+            push: boolean;
         };
         Labelled: {
             key: string;
@@ -1826,6 +2012,62 @@ export interface components {
         NoteRequest: {
             text: string;
         };
+        Notification: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["NotificationKindEnum"];
+            title: string;
+            body: string;
+            /** @description Where it opens in the app, e.g. /leads/<id>. */
+            url: string;
+            /** Format: uuid */
+            readonly lead_id: string | null;
+            readonly actor: components["schemas"]["MemberRef"] | null;
+            /** Format: date-time */
+            read_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `lead_assigned` - New lead for you
+         *     * `lead_claimable` - Lead to claim
+         *     * `re_enquiry` - Enquired again
+         *     * `follow_up_due` - Follow-up due
+         *     * `follow_up_overdue` - Follow-up overdue
+         *     * `visit_booked` - Visit booked or moved
+         *     * `visit_reminder` - Visit coming up
+         *     * `lead_moved` - Lead moved away
+         *     * `qualified_by_delay` - Qualified by delay
+         *     * `sla_breached` - Missed response time
+         *     * `leads_waiting` - Leads waiting for an owner
+         *     * `import_finished` - Import finished
+         *     * `source_failing` - Lead source failing
+         *     * `test` - Test
+         * @enum {string}
+         */
+        NotificationKindEnum: "lead_assigned" | "lead_claimable" | "re_enquiry" | "follow_up_due" | "follow_up_overdue" | "visit_booked" | "visit_reminder" | "lead_moved" | "qualified_by_delay" | "sla_breached" | "leads_waiting" | "import_finished" | "source_failing" | "test";
+        NotificationSettings: {
+            /** @description The server has its push keys. */
+            push_ready: boolean;
+            /** @description The applicationServerKey for pushManager.subscribe. */
+            vapid_public_key: string;
+            kinds: components["schemas"]["KindSetting"][];
+            /** Format: time */
+            quiet_start: string | null;
+            /** Format: time */
+            quiet_end: string | null;
+            devices: components["schemas"]["Device"][];
+        };
+        NotificationSettingsUpdateRequest: {
+            /** @description {kind: true/false} */
+            push?: {
+                [key: string]: boolean;
+            };
+            /** Format: time */
+            quiet_start?: string | null;
+            /** Format: time */
+            quiet_end?: string | null;
+        };
         OtpRequired: {
             status: components["schemas"]["OtpRequiredStatusEnum"];
             /** Format: uuid */
@@ -1876,6 +2118,13 @@ export interface components {
         };
         PaginatedMembershipList: {
             data: components["schemas"]["Membership"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
+        PaginatedNotificationList: {
+            data: components["schemas"]["Notification"][];
             meta: {
                 next_cursor: string | null;
                 prev_cursor: string | null;
@@ -2097,6 +2346,28 @@ export interface components {
          * @enum {string}
          */
         ProjectStatusEnum: "active" | "archived";
+        PushEndpointRequest: {
+            /** Format: uri */
+            endpoint: string;
+        };
+        PushKeysRequest: {
+            p256dh: string;
+            auth: string;
+        };
+        /** @description The browser's PushSubscription.toJSON(). */
+        PushSubscriptionInputRequest: {
+            /** Format: uri */
+            endpoint: string;
+            keys: components["schemas"]["PushKeysRequest"];
+            /**
+             * @description Only re-link a browser this person already turned on (sent when the app opens), so alerts never move to someone else who signs in on the same browser.
+             * @default false
+             */
+            refresh_only?: boolean;
+        };
+        ReadAllResult: {
+            updated: number;
+        };
         Reason: {
             /** Format: uuid */
             readonly id: string;
@@ -2192,6 +2463,10 @@ export interface components {
             expires_at: string;
             readonly current: boolean;
         };
+        SnoozeResult: {
+            /** Format: date-time */
+            remind_at: string;
+        };
         /**
          * @description * `meta_ads` - Meta ads
          *     * `google_ads` - Google ads
@@ -2270,6 +2545,11 @@ export interface components {
             description?: string;
             member_ids?: string[];
         };
+        TestResult: {
+            notification: components["schemas"]["Notification"];
+            /** @description Signed-in browsers that will get the push. */
+            devices: number;
+        };
         TryResult: {
             /** @description Incoming fields, flattened. */
             fields: {
@@ -2290,6 +2570,9 @@ export interface components {
             spam: boolean;
             warnings: string[];
             problems: string[];
+        };
+        UnreadSummary: {
+            unread: number;
         };
         User: {
             /** Format: uuid */
@@ -4264,6 +4547,196 @@ export interface operations {
             };
         };
     };
+    notifications_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description Only unread ones. */
+                unread?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNotificationList"];
+                };
+            };
+        };
+    };
+    notifications_read_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notification_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Notification"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_actions_snooze_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionTokenRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SnoozeResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_read_all_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReadAllResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NotificationSettings"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_settings_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["NotificationSettingsUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["NotificationSettings"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["UnreadSummary"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    notifications_test_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TestResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     permissions_registry_retrieve: {
         parameters: {
             query?: never;
@@ -4427,6 +4900,74 @@ export interface operations {
                         meta: Record<string, never>;
                     };
                 };
+            };
+        };
+    };
+    push_subscriptions_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushSubscriptionInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Device"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    push_subscriptions_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                subscription_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    push_subscriptions_remove_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PushEndpointRequest"];
+            };
+        };
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

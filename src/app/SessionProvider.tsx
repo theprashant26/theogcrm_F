@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { apiUrl, onSessionEnded, refreshAccessToken, tokenStore, workspaceStore } from "../api/auth";
 import { api, unwrap } from "../api/client";
 import { ApiError } from "../api/errors";
+import { turnOff } from "../lib/push";
 import type { Me } from "../api/types";
 import { SessionContext, type SessionStatus } from "./session-context";
 
@@ -55,6 +56,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = useCallback(async () => {
+    // The next person on this browser shouldn't get this person's alerts.
+    await turnOff().catch(() => undefined);
     try {
       await fetch(apiUrl("/api/v1/auth/logout"), {
         method: "POST",

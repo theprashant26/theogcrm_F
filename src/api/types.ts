@@ -55,3 +55,9 @@ export type ImportJob = Schemas["ImportJob"];
 export type ImportJobStatus = Schemas["ImportJobStatusEnum"];
 export type ImportCheck = Schemas["ImportCheck"];
 export type ImportUpdate = Schemas["PatchedImportUpdateRequest"];
+
+export type AppNotification = Schemas["Notification"];
+export type NotificationKind = Schemas["NotificationKindEnum"];
+export type NotificationSettings = Schemas["NotificationSettings"];
+export type NotificationSettingsUpdate = Schemas["NotificationSettingsUpdateRequest"];
+export type PushDevice = Schemas["Device"];

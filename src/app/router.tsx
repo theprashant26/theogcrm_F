@@ -6,6 +6,7 @@ import { LeadPage } from "../features/leads/LeadPage";
 import { AvailabilityPage } from "../features/distribution/AvailabilityPage";
 import { LeadsPage } from "../features/leads/LeadsPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
+import { GoPage } from "../features/notifications/GoPage";
 import { MembersPage } from "../features/settings/MembersPage";
 import { SecurityPage } from "../features/settings/SecurityPage";
 import { WorkspaceSettingsPage } from "../features/settings/WorkspaceSettingsPage";
@@ -21,6 +22,10 @@ const ImportPage = lazyRouteComponent(() => import("../features/intake/ImportPag
 const LeadSourcesPage = lazyRouteComponent(() => import("../features/intake/LeadSourcesPage"), "LeadSourcesPage");
 const LeadSourcePage = lazyRouteComponent(() => import("../features/intake/LeadSourcePage"), "LeadSourcePage");
 const DistributionPage = lazyRouteComponent(() => import("../features/distribution/DistributionPage"), "DistributionPage");
+const NotificationSettingsPage = lazyRouteComponent(
+  () => import("../features/notifications/NotificationSettingsPage"),
+  "NotificationSettingsPage",
+);
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : undefined);
 
@@ -72,6 +77,18 @@ const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/set
 const distributionRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/distribution", component: DistributionPage });
 const availabilityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/availability", component: AvailabilityPage });
 const securityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/security", component: SecurityPage });
+const notificationSettingsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/settings/notifications",
+  component: NotificationSettingsPage,
+});
+// Clicked push alerts open /go?ws=<workspace>&to=<page>.
+const goRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/go",
+  validateSearch: (search: Record<string, unknown>): { ws?: string; to?: string } => ({ ws: text(search.ws), to: text(search.to) }),
+  component: GoPage,
+});
 const leadSourcesRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/lead-sources", component: LeadSourcesPage });
 const leadSourceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/lead-sources/$sourceId", component: LeadSourcePage });
 
@@ -90,6 +107,8 @@ const routeTree = rootRoute.addChildren([
     availabilityRoute,
     leadSourcesRoute,
     leadSourceRoute,
+    notificationSettingsRoute,
+    goRoute,
     securityRoute,
   ]),
 ]);

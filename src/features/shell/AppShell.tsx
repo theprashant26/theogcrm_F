@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { Building2, CalendarCheck, Clock, LogOut, Menu, Plug, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
+import { Bell, Building2, CalendarCheck, Clock, LogOut, Menu, Plug, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
@@ -10,6 +10,7 @@ import { cx } from "../../design-system/cx";
 import { FullPageLoader } from "../../design-system/Loader";
 import { Logo } from "../../design-system/Logo";
 import { ThemeSwitch } from "../../design-system/ThemeSwitch";
+import { NotificationBell } from "../notifications/NotificationBell";
 import { can } from "../../lib/can";
 
 export function AppShell() {
@@ -74,8 +75,9 @@ export function AppShell() {
           <span className="lg:hidden">
             <Logo />
           </span>
-          <div className="ml-auto">
+          <div className="ml-auto flex items-center gap-2">
             <ThemeSwitch />
+            <NotificationBell />
           </div>
         </header>
         <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-10">
@@ -105,6 +107,7 @@ function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: 
         { to: "/settings/distribution" as const, label: "Distribution", Icon: Shuffle, show: can(me, "assignment", "configure") },
         { to: "/settings/lead-sources" as const, label: "Lead sources", Icon: Plug, show: can(me, "integrations", "manage") },
         { to: "/settings/availability" as const, label: "My availability", Icon: Clock, show: can(me, "leads", "edit") },
+        { to: "/settings/notifications" as const, label: "Notifications", Icon: Bell, show: true },
         { to: "/settings/workspace" as const, label: "Workspace", Icon: Settings2, show: true },
         { to: "/settings/security" as const, label: "Security", Icon: ShieldCheck, show: true },
       ],
