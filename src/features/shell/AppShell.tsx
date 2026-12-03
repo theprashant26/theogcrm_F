@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { BarChart3, Bell, Building2, ScrollText, CalendarCheck, Clock, LogOut, Menu, Plug, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
+import { BarChart3, Bell, Building2, ListChecks, ScrollText, CalendarCheck, Clock, LogOut, Menu, Plug, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
@@ -11,6 +11,7 @@ import { FullPageLoader } from "../../design-system/Loader";
 import { Logo } from "../../design-system/Logo";
 import { ThemeSwitch } from "../../design-system/ThemeSwitch";
 import { NotificationBell } from "../notifications/NotificationBell";
+import { QuickSearch } from "./QuickSearch";
 import { can } from "../../lib/can";
 
 export function AppShell() {
@@ -76,6 +77,7 @@ export function AppShell() {
             <Logo />
           </span>
           <div className="ml-auto flex items-center gap-2">
+            <QuickSearch />
             <ThemeSwitch />
             <NotificationBell />
           </div>
@@ -97,6 +99,7 @@ function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: 
         { to: "/" as const, label: "My day", Icon: Sun, show: true },
         { to: "/leads" as const, label: "Leads", Icon: Target, show: can(me, "leads", "view") },
         { to: "/visits" as const, label: "Visits", Icon: CalendarCheck, show: can(me, "leads", "view") },
+        { to: "/tasks" as const, label: "Tasks", Icon: ListChecks, show: can(me, "tasks", "view") },
         { to: "/reports" as const, label: "Reports", Icon: BarChart3, show: can(me, "reports", "view") },
         { to: "/projects" as const, label: "Projects", Icon: Building2, show: can(me, "projects", "view") },
       ],

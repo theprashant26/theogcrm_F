@@ -18,6 +18,7 @@ import { formatPhone, timeAgo } from "../../lib/format";
 import { SOURCE_LABEL, followUpLabel, fromLocalInput, leadNumber, quickFollowUps, shortDateTime, toLocalInput, whatsappLink } from "../../lib/leads";
 import { CallLogger } from "./CallLogger";
 import { LeadEditForm } from "./LeadEditForm";
+import { LeadTasks } from "../tasks/TasksPage";
 import { LeadTimeline } from "./LeadTimeline";
 import { LeadVisits } from "./LeadVisits";
 import { StageMover } from "./StageMover";
@@ -109,6 +110,7 @@ function LeadDetail({ lead }: { lead: Lead }) {
           <FollowUp key={`f${lead.version}`} lead={lead} canEdit={canEdit} />
           {canAssign && <Owner key={`o${lead.version}`} lead={lead} />}
           <LeadVisits lead={lead} canEdit={canEdit} />
+          <LeadTasks lead={lead} />
         </div>
         <div className="grid content-start gap-6">
           {canEdit && <CallLogger key={`c${lead.id}`} lead={lead} />}

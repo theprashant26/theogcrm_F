@@ -3,22 +3,23 @@ import { Outlet, createRootRoute, createRoute, createRouter, lazyRouteComponent 
 import { LoginPage } from "../features/auth/LoginPage";
 import { HomePage } from "../features/home/HomePage";
 import { LeadPage } from "../features/leads/LeadPage";
-import { AvailabilityPage } from "../features/distribution/AvailabilityPage";
 import { LeadsPage } from "../features/leads/LeadsPage";
-import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { GoPage } from "../features/notifications/GoPage";
-import { MembersPage } from "../features/settings/MembersPage";
-import { SecurityPage } from "../features/settings/SecurityPage";
-import { WorkspaceSettingsPage } from "../features/settings/WorkspaceSettingsPage";
+import { TasksPage } from "../features/tasks/TasksPage";
 import { VisitsPage } from "../features/visits/VisitsPage";
 import { AppShell } from "../features/shell/AppShell";
 import { NotFound } from "../features/shell/NotFound";
-import { isLeadView, type LeadView } from "../lib/leadViews";
+import { readLeadSearch, type LeadSearch } from "../lib/leadFilters";
 import { readReportSearch, type ReportSearch } from "../lib/reports";
 import { safeRedirect } from "../lib/redirect";
 import { isVisitTab, type VisitTab } from "../lib/visitTabs";
 
 // Set-up screens most people rarely open load on first visit, keeping the everyday bundle small.
+const AvailabilityPage = lazyRouteComponent(() => import("../features/distribution/AvailabilityPage"), "AvailabilityPage");
+const ProjectsPage = lazyRouteComponent(() => import("../features/projects/ProjectsPage"), "ProjectsPage");
+const MembersPage = lazyRouteComponent(() => import("../features/settings/MembersPage"), "MembersPage");
+const SecurityPage = lazyRouteComponent(() => import("../features/settings/SecurityPage"), "SecurityPage");
+const WorkspaceSettingsPage = lazyRouteComponent(() => import("../features/settings/WorkspaceSettingsPage"), "WorkspaceSettingsPage");
 const ImportPage = lazyRouteComponent(() => import("../features/intake/ImportPage"), "ImportPage");
 const LeadSourcesPage = lazyRouteComponent(() => import("../features/intake/LeadSourcesPage"), "LeadSourcesPage");
 const LeadSourcePage = lazyRouteComponent(() => import("../features/intake/LeadSourcePage"), "LeadSourcePage");
@@ -51,12 +52,7 @@ const homeRoute = createRoute({ getParentRoute: () => appRoute, path: "/", compo
 const leadsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/leads",
-  validateSearch: (search: Record<string, unknown>): { view?: LeadView; q?: string; project?: string; stage?: string } => ({
-    view: isLeadView(search.view) ? search.view : undefined,
-    q: text(search.q),
-    project: text(search.project),
-    stage: text(search.stage),
-  }),
+  validateSearch: (search: Record<string, unknown>): LeadSearch => readLeadSearch(search),
   component: LeadsPage,
 });
 const leadRoute = createRoute({ getParentRoute: () => appRoute, path: "/leads/$leadId", component: LeadPage });
@@ -88,6 +84,7 @@ const teamReportRoute = createRoute({
   validateSearch: (search: Record<string, unknown>): ReportSearch => readReportSearch(search),
   component: TeamPage,
 });
+const tasksRoute = createRoute({ getParentRoute: () => appRoute, path: "/tasks", component: TasksPage });
 const projectsRoute = createRoute({ getParentRoute: () => appRoute, path: "/projects", component: ProjectsPage });
 const membersRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/members", component: MembersPage });
 const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/workspace", component: WorkspaceSettingsPage });
@@ -118,6 +115,7 @@ const routeTree = rootRoute.addChildren([
     importRoute,
     leadRoute,
     visitsRoute,
+    tasksRoute,
     reportsRoute,
     teamReportRoute,
     projectsRoute,

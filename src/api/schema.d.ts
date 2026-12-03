@@ -1386,6 +1386,119 @@ export interface paths {
         patch: operations["roles_partial_update"];
         trace?: never;
     };
+    "/api/v1/saved-views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["saved_views_list"];
+        put?: never;
+        post: operations["saved_views_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/saved-views/{view_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["saved_views_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["saved_views_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/tasks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["tasks_list"];
+        put?: never;
+        post: operations["tasks_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["tasks_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["tasks_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/done": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tasks_done_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/{task_id}/reopen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["tasks_reopen_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tasks/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description How many of my open tasks are overdue, due today, later, or undated. */
+        get: operations["tasks_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/teams": {
         parameters: {
             query?: never;
@@ -1971,6 +2084,16 @@ export interface components {
             ids?: string[];
         };
         /**
+         * @description * `overdue` - overdue
+         *     * `today` - today
+         *     * `due` - due
+         *     * `upcoming` - upcoming
+         *     * `scheduled` - scheduled
+         *     * `none` - none
+         * @enum {string}
+         */
+        FollowUpEnum: "overdue" | "today" | "due" | "upcoming" | "scheduled" | "none";
+        /**
          * @description * `csv` - csv
          *     * `xlsx` - xlsx
          * @enum {string}
@@ -2235,9 +2358,57 @@ export interface components {
          *     * `qualified_by_delay` - Qualified by delay
          *     * `deleted` - Deleted
          *     * `restored` - Restored
+         *     * `task_added` - Task added
+         *     * `task_done` - Task done
          * @enum {string}
          */
-        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "call" | "visit_scheduled" | "visit_rescheduled" | "visit_updated" | "visit_confirmed" | "visit_done" | "visit_no_show" | "visit_cancelled" | "qualified_by_delay" | "deleted" | "restored";
+        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "call" | "visit_scheduled" | "visit_rescheduled" | "visit_updated" | "visit_confirmed" | "visit_done" | "visit_no_show" | "visit_cancelled" | "qualified_by_delay" | "deleted" | "restored" | "task_added" | "task_done";
+        /** @description The lead list's filters, as a saved view keeps them. */
+        LeadFilters: {
+            q?: string;
+            status?: components["schemas"]["LeadFiltersStatusEnum"];
+            stage?: string[];
+            category?: components["schemas"]["CategoryEnum"][];
+            /** @description A project id, or 'none'. */
+            project?: string;
+            /** @description A member id, 'me' or 'none'. */
+            owner?: string;
+            source?: components["schemas"]["SourceEnum"];
+            follow_up?: components["schemas"]["FollowUpEnum"];
+            unworked?: boolean;
+            qualified_by_delay?: boolean;
+            /** Format: date-time */
+            received_after?: string;
+            /** Format: date-time */
+            received_before?: string;
+            sort?: components["schemas"]["SortEnum"];
+        };
+        /** @description The lead list's filters, as a saved view keeps them. */
+        LeadFiltersRequest: {
+            q?: string;
+            status?: components["schemas"]["LeadFiltersStatusEnum"];
+            stage?: string[];
+            category?: components["schemas"]["CategoryEnum"][];
+            /** @description A project id, or 'none'. */
+            project?: string;
+            /** @description A member id, 'me' or 'none'. */
+            owner?: string;
+            source?: components["schemas"]["SourceEnum"];
+            follow_up?: components["schemas"]["FollowUpEnum"];
+            unworked?: boolean;
+            qualified_by_delay?: boolean;
+            /** Format: date-time */
+            received_after?: string;
+            /** Format: date-time */
+            received_before?: string;
+            sort?: components["schemas"]["SortEnum"];
+        };
+        /**
+         * @description * `open` - open
+         *     * `closed` - closed
+         * @enum {string}
+         */
+        LeadFiltersStatusEnum: "open" | "closed";
         LeadSettings: {
             qualify_by_delay_enabled: boolean;
             qualify_by_delay_hours: number;
@@ -2438,6 +2609,8 @@ export interface components {
          *     * `follow_up_overdue` - Follow-up overdue
          *     * `visit_booked` - Visit booked or moved
          *     * `visit_reminder` - Visit coming up
+         *     * `task_assigned` - Task for you
+         *     * `task_due` - Task due
          *     * `lead_moved` - Lead moved away
          *     * `qualified_by_delay` - Qualified by delay
          *     * `sla_breached` - Missed response time
@@ -2448,7 +2621,7 @@ export interface components {
          *     * `test` - Test
          * @enum {string}
          */
-        NotificationKindEnum: "lead_assigned" | "lead_claimable" | "re_enquiry" | "follow_up_due" | "follow_up_overdue" | "visit_booked" | "visit_reminder" | "lead_moved" | "qualified_by_delay" | "sla_breached" | "leads_waiting" | "import_finished" | "source_failing" | "unusual_activity" | "test";
+        NotificationKindEnum: "lead_assigned" | "lead_claimable" | "re_enquiry" | "follow_up_due" | "follow_up_overdue" | "visit_booked" | "visit_reminder" | "task_assigned" | "task_due" | "lead_moved" | "qualified_by_delay" | "sla_breached" | "leads_waiting" | "import_finished" | "source_failing" | "unusual_activity" | "test";
         NotificationSettings: {
             /** @description The server has its push keys. */
             push_ready: boolean;
@@ -2686,6 +2859,20 @@ export interface components {
             permissions?: unknown;
             field_rules?: unknown;
         };
+        PatchedSavedViewUpdateRequest: {
+            name?: string;
+            filters?: components["schemas"]["LeadFiltersRequest"];
+            shared?: boolean;
+        };
+        PatchedTaskUpdateRequest: {
+            title?: string;
+            notes?: string;
+            /** Format: date-time */
+            due_at?: string | null;
+            priority?: components["schemas"]["PriorityEnum"];
+            /** Format: uuid */
+            assignee_id?: string;
+        };
         PatchedTeamRequest: {
             name?: string;
             description?: string;
@@ -2733,6 +2920,12 @@ export interface components {
         PreviewRequestRequest: {
             count: number;
         };
+        /**
+         * @description * `normal` - Normal
+         *     * `high` - High
+         * @enum {string}
+         */
+        PriorityEnum: "normal" | "high";
         Project: {
             /** Format: uuid */
             readonly id: string;
@@ -2914,6 +3107,24 @@ export interface components {
             number: number;
             name: string;
         };
+        SavedView: {
+            /** Format: uuid */
+            readonly id: string;
+            module: string;
+            name: string;
+            filters: components["schemas"]["LeadFilters"];
+            shared: boolean;
+            readonly owner: components["schemas"]["MemberRef"];
+            readonly mine: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        SavedViewInputRequest: {
+            name: string;
+            filters: components["schemas"]["LeadFiltersRequest"];
+            /** @default false */
+            shared?: boolean;
+        };
         Session: {
             /** Format: uuid */
             readonly id: string;
@@ -2932,6 +3143,15 @@ export interface components {
             /** Format: date-time */
             remind_at: string;
         };
+        /**
+         * @description * `-created_at` - -created_at
+         *     * `created_at` - created_at
+         *     * `-received_at` - -received_at
+         *     * `-stage_changed_at` - -stage_changed_at
+         *     * `next_follow_up_at` - next_follow_up_at
+         * @enum {string}
+         */
+        SortEnum: "-created_at" | "created_at" | "-received_at" | "-stage_changed_at" | "next_follow_up_at";
         /**
          * @description * `meta_ads` - Meta ads
          *     * `google_ads` - Google ads
@@ -3004,6 +3224,51 @@ export interface components {
          * @enum {string}
          */
         StrategyEnum: "round_robin" | "weighted" | "least_loaded" | "claim";
+        Task: {
+            /** Format: uuid */
+            readonly id: string;
+            title: string;
+            notes: string;
+            /** Format: date-time */
+            due_at: string | null;
+            priority: components["schemas"]["PriorityEnum"];
+            readonly lead: components["schemas"]["TaskLead"] | null;
+            readonly assignee: components["schemas"]["MemberRef"] | null;
+            readonly created_by: components["schemas"]["MemberRef"] | null;
+            /** Format: date-time */
+            done_at: string | null;
+            readonly done_by: components["schemas"]["MemberRef"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        TaskCreateRequest: {
+            title: string;
+            notes?: string;
+            /** Format: date-time */
+            due_at?: string | null;
+            priority?: components["schemas"]["PriorityEnum"];
+            /** Format: uuid */
+            lead_id?: string | null;
+            /**
+             * Format: uuid
+             * @description Leave out to keep it for yourself.
+             */
+            assignee_id?: string | null;
+        };
+        TaskLead: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            name: string;
+        };
+        TaskSummary: {
+            overdue: number;
+            today: number;
+            upcoming: number;
+            no_date: number;
+        };
         Team: {
             /** Format: uuid */
             readonly id: string;
@@ -6214,6 +6479,284 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Role"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    saved_views_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SavedView"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    saved_views_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SavedViewInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SavedView"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    saved_views_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    saved_views_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                view_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedSavedViewUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["SavedView"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_list: {
+        parameters: {
+            query?: {
+                /** @description 'me' (default), 'any', or a member id. */
+                assignee?: string;
+                lead?: string;
+                /**
+                 * @description due = overdue and today.
+                 *
+                 *     * `open` - open
+                 *     * `due` - due
+                 *     * `overdue` - overdue
+                 *     * `today` - today
+                 *     * `upcoming` - upcoming
+                 *     * `no_date` - no_date
+                 *     * `done` - done
+                 */
+                when?: "open" | "due" | "overdue" | "today" | "upcoming" | "no_date" | "done";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Task"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TaskCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Task"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    tasks_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedTaskUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Task"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_done_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Task"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_reopen_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                task_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Task"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    tasks_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TaskSummary"];
                         meta: Record<string, never>;
                     };
                 };

@@ -156,6 +156,14 @@ export function describeEvent(event: LeadEvent): string {
       return `Counted as qualified: not worked within ${d.hours} hours`;
     case "deleted":
       return "Deleted";
+    case "restored":
+      return "Restored";
+    case "task_added": {
+      const due = d.due_at ? `, due ${shortDateTime(d.due_at as string)}` : "";
+      return `Task added${d.assignee ? ` for ${d.assignee}` : ""}${due}`;
+    }
+    case "task_done":
+      return "Task done";
     default:
       return "Updated";
   }

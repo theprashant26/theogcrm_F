@@ -1,9 +1,9 @@
-import { useInfiniteQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useSearch } from "@tanstack/react-router";
-import { Plus, Search, Upload } from "lucide-react";
+import { Bookmark, BookmarkPlus, Plus, Search, SlidersHorizontal, Upload, Users } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { api, unwrapPage } from "../../api/client";
+import { api, unwrap, unwrapPage } from "../../api/client";
 import { errorMessage } from "../../api/errors";
 import type { Lead } from "../../api/types";
 import { useSession } from "../../app/session-context";
@@ -16,13 +16,14 @@ import { Alert, PageHeader, Panel } from "../../design-system/Panel";
 import { can } from "../../lib/can";
 import { formatPhone, timeAgo } from "../../lib/format";
 import { followUpLabel, leadNumber } from "../../lib/leads";
+import { buildQuery, extraCount, hasChanges, sameFilters, searchFromFilters, type LeadSearch } from "../../lib/leadFilters";
 import { LEAD_VIEWS, visibleViews, type LeadQuery } from "../../lib/leadViews";
+import { FilterPanel, SaveViewDialog, SavedViewBar } from "./LeadFilters";
 import { BulkBar, type Selection } from "./BulkActions";
 import { ExportMenu } from "./ExportMenu";
 import { NewLeadForm } from "./NewLeadForm";
 import { useLeadOptions } from "./useLeadOptions";
 
-type LeadSearch = { view?: string; q?: string; project?: string; stage?: string };
 
 export function LeadsPage() {
   const { me } = useSession();
@@ -43,12 +44,19 @@ export function LeadsPage() {
     return () => clearTimeout(handle);
   }, [text, search.q, navigate]);
 
-  const query: LeadQuery = {
-    ...LEAD_VIEWS[view].query,
-    ...(search.q ? { q: search.q } : {}),
-    ...(search.project ? { project: search.project } : {}),
-    ...(search.stage ? { stage: [search.stage] } : {}),
-  };
+  const savedViews = useQuery({ queryKey: ["saved-views"], queryFn: () => unwrap(api.GET("/api/v1/saved-views")), staleTime: 60_000 });
+  const current = savedViews.data?.find((v) => v.id === search.saved) ?? null;
+  // A saved view's filters live in the address like any others, so the filter panel shows them.
+  const base: LeadQuery = current ? {} : LEAD_VIEWS[view].query;
+  const query: LeadQuery = buildQuery(base, search);
+  const viewChanged = current ? !sameFilters(query, current.filters) : hasChanges(search);
+  useEffect(() => {
+    // Opened from an old link, or after "Clear filters": back to the view as it was saved.
+    if (current && !hasChanges(search)) navigate({ search: { saved: current.id, ...searchFromFilters(current.filters) }, replace: true });
+  }, [current, search, navigate]);
+  const [showFilters, setShowFilters] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const extras = extraCount(search);
   const leads = useInfiniteQuery({
     queryKey: ["leads", query],
     queryFn: ({ pageParam }) =>
@@ -128,18 +136,34 @@ export function LeadsPage() {
           <Link
             key={v}
             to="/leads"
-            search={(prev) => ({ ...prev, view: v })}
+            search={(prev) => (current ? { view: v } : { ...prev, view: v, saved: undefined })}
             className={cx(
               "inline-flex h-9 shrink-0 items-center rounded-full px-3.5 text-sm font-medium transition-colors",
-              v === view ? "bg-primary text-on-primary" : "text-muted hover:bg-surface hover:text-ink",
+              !current && v === view ? "bg-primary text-on-primary" : "text-muted hover:bg-surface hover:text-ink",
             )}
           >
             {LEAD_VIEWS[v].label}
           </Link>
         ))}
+        {(savedViews.data ?? []).map((v) => (
+          <Link
+            key={v.id}
+            to="/leads"
+            search={{ saved: v.id, ...searchFromFilters(v.filters) }}
+            title={v.shared && !v.mine ? `Shared by ${v.owner.name}` : undefined}
+            className={cx(
+              "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium transition-colors",
+              current?.id === v.id ? "bg-primary text-on-primary" : "text-muted hover:bg-surface hover:text-ink",
+            )}
+          >
+            {v.shared ? <Users className="size-3.5" aria-label="Shared" /> : <Bookmark className="size-3.5" aria-label="Saved" />}
+            {v.name}
+          </Link>
+        ))}
       </nav>
 
-      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+      {current && <SavedViewBar view={current} />}
+      <div className="mb-4 grid gap-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
         <label className="relative">
           <span className="sr-only">Search leads</span>
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -176,7 +200,19 @@ export function LeadsPage() {
             </option>
           ))}
         </Select>
+        <div className="flex gap-2">
+          <Button variant={showFilters || extras ? "secondary" : "ghost"} icon={<SlidersHorizontal className="size-4" />} onClick={() => setShowFilters((f) => !f)} aria-expanded={showFilters || extras > 0} className="h-11">
+            Filters{extras ? ` · ${extras}` : ""}
+          </Button>
+          {viewChanged && (
+            <Button variant="secondary" icon={<BookmarkPlus className="size-4" />} onClick={() => setSaving(true)} className="h-11">
+              Save view
+            </Button>
+          )}
+        </div>
       </div>
+      {(showFilters || extras > 0) && <FilterPanel search={search} />}
+      {saving && <SaveViewDialog query={query} current={current} onClose={() => setSaving(false)} />}
 
       <Panel>
         {leads.isPending ? (
@@ -189,7 +225,7 @@ export function LeadsPage() {
           <div className="px-5 py-12 text-center">
             <p className="font-medium text-ink">No leads here</p>
             <p className="mt-1 text-sm text-muted">
-              {search.q || search.project || search.stage ? "Try clearing the search or filters." : "New enquiries will show up here as they arrive."}
+              {hasChanges(search) ? "Try clearing the search or filters." : "New enquiries will show up here as they arrive."}
             </p>
           </div>
         ) : (

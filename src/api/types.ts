@@ -79,3 +79,8 @@ export type BulkPreview = Schemas["BulkPreview"];
 export type BulkJob = Schemas["BulkJob"];
 export type BulkAction = Schemas["BulkInputRequest"]["action"];
 export type AuditEntry = Schemas["AuditEntry"];
+
+export type Task = Schemas["Task"];
+export type TaskSummary = Schemas["TaskSummary"];
+export type SavedView = Schemas["SavedView"];
+export type LeadFilters = Schemas["LeadFilters"];

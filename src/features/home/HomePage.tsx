@@ -12,6 +12,7 @@ import { greeting, longDate, timeAgo } from "../../lib/format";
 import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL, timeOfDay } from "../../lib/activities";
 import { followUpLabel } from "../../lib/leads";
 import { ClaimQueue } from "../distribution/ClaimQueue";
+import { MyTasks } from "../tasks/TasksPage";
 import { LEAD_VIEWS, type LeadView } from "../../lib/leadViews";
 
 export function HomePage() {
@@ -36,6 +37,9 @@ export function HomePage() {
           </div>
         </Panel>
       ) : null}
+      <div className="mt-6">
+        <MyTasks />
+      </div>
       <AccessPanel me={me} />
     </>
   );
