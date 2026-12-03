@@ -74,3 +74,8 @@ export type ReportBreakdownRow = Schemas["BreakdownRow"];
 export type TeamPerformance = Schemas["TeamPerformance"];
 export type TeamPerformanceRow = Schemas["TeamPerformanceRow"];
 export type ReportOptions = Schemas["ReportOptions"];
+
+export type BulkPreview = Schemas["BulkPreview"];
+export type BulkJob = Schemas["BulkJob"];
+export type BulkAction = Schemas["BulkInputRequest"]["action"];
+export type AuditEntry = Schemas["AuditEntry"];

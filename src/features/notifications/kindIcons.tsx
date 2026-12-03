@@ -9,6 +9,7 @@ import {
   Inbox,
   PlugZap,
   Repeat,
+  ShieldAlert,
   TimerOff,
   UserPlus,
   type LucideIcon,
@@ -30,5 +31,6 @@ export const KIND_ICON: Record<NotificationKind, LucideIcon> = {
   leads_waiting: Inbox,
   import_finished: FileCheck2,
   source_failing: PlugZap,
+  unusual_activity: ShieldAlert,
   test: Bell,
 };

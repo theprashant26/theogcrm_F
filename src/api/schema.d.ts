@@ -133,6 +133,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/audit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Who changed what, and when. For people who manage the workspace. */
+        get: operations["audit_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -335,6 +352,39 @@ export interface paths {
         get: operations["availability_me_retrieve"];
         put: operations["availability_me_update"];
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bulk-jobs/{job_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["bulk_jobs_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/bulk-jobs/{job_id}/undo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Puts back each lead's earlier value, except leads someone has changed since. */
+        post: operations["bulk_jobs_undo_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -805,6 +855,39 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/bulk": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Applies a bulk change, only if the count still matches the check. */
+        post: operations["leads_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/bulk/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leads_bulk_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/claimable": {
         parameters: {
             query?: never;
@@ -816,6 +899,26 @@ export interface paths {
         get: operations["leads_claimable_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description A file of the chosen leads, or of everything the list filters match. Needs the export
+         *     permission and, once codes are switched on, a fresh code (step-up).
+         */
+        post: operations["leads_export_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1351,6 +1454,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * @description * `assign` - Change owner
+         *     * `stage` - Move stage
+         *     * `follow_up` - Set follow-up
+         *     * `delete` - Delete
+         * @enum {string}
+         */
+        ActionEnum: "assign" | "stage" | "follow_up" | "delete";
         ActionTokenRequest: {
             token: string;
         };
@@ -1532,6 +1643,29 @@ export interface components {
             fallback_owner_id?: string | null;
             members?: components["schemas"]["RuleMemberInputRequest"][];
         };
+        AuditEntry: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly actor: components["schemas"]["MemberRef"] | null;
+            /** @description Kept even if the member is removed. */
+            actor_name: string;
+            /** @description e.g. leads.update */
+            action: string;
+            summary: string;
+            target_type: string;
+            target_id: string;
+            target_label: string;
+            fields: string[];
+            data: unknown;
+            /** @description Exports, bulk changes, deletions, access changes. */
+            sensitive: boolean;
+            /** @description Sensitive, and outside the workspace's working hours. */
+            unusual: boolean;
+            ip: string | null;
+            user_agent: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         Authenticated: {
             status: components["schemas"]["AuthenticatedStatusEnum"];
             access_token: string;
@@ -1600,6 +1734,76 @@ export interface components {
          * @enum {string}
          */
         BucketEnum: "day" | "week" | "month";
+        /** @description The check needs only the action and the leads; applying also needs the new value. */
+        BulkApplyRequest: {
+            action: components["schemas"]["ActionEnum"];
+            /** @description The chosen leads. Leave out to take every lead the list filters (query string) match. */
+            ids?: string[];
+            /**
+             * Format: uuid
+             * @description assign: the new owner, or null.
+             */
+            owner_id?: string | null;
+            /**
+             * Format: uuid
+             * @description stage: the stage to move to.
+             */
+            stage_id?: string;
+            /**
+             * Format: uuid
+             * @description stage: needed for lost or disqualified.
+             */
+            reason_id?: string | null;
+            /**
+             * Format: date-time
+             * @description follow_up: when, or null to clear.
+             */
+            at?: string | null;
+            /** @description The count the check showed. A different count is refused. */
+            expected_count: number;
+        };
+        BulkInputRequest: {
+            action: components["schemas"]["ActionEnum"];
+            /** @description The chosen leads. Leave out to take every lead the list filters (query string) match. */
+            ids?: string[];
+        };
+        BulkJob: {
+            /** Format: uuid */
+            readonly id: string;
+            action: components["schemas"]["ActionEnum"];
+            params: unknown;
+            status: components["schemas"]["BulkJobStatusEnum"];
+            /** Format: int64 */
+            count: number;
+            /**
+             * Format: int64
+             * @description Chosen, but outside the actor's permission.
+             */
+            skipped: number;
+            undo_counts: components["schemas"]["UndoCounts"];
+            readonly actor: components["schemas"]["MemberRef"] | null;
+            readonly undone_by: components["schemas"]["MemberRef"] | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            undone_at: string | null;
+            readonly can_undo: boolean;
+        };
+        /**
+         * @description * `done` - Done
+         *     * `undone` - Undone
+         * @enum {string}
+         */
+        BulkJobStatusEnum: "done" | "undone";
+        BulkPreview: {
+            selected: number;
+            /** @description Leads that will change. */
+            count: number;
+            /** @description Chosen, but outside your permission for this action. */
+            skipped: number;
+            limit: number;
+            sample: components["schemas"]["Sample"][];
+        };
         Call: {
             /** Format: uuid */
             readonly id: string;
@@ -1761,6 +1965,17 @@ export interface components {
          * @enum {string}
          */
         DimensionEnum: "source" | "project" | "owner" | "city";
+        ExportInputRequest: {
+            /** @default xlsx */
+            format?: components["schemas"]["FormatEnum"];
+            ids?: string[];
+        };
+        /**
+         * @description * `csv` - csv
+         *     * `xlsx` - xlsx
+         * @enum {string}
+         */
+        FormatEnum: "csv" | "xlsx";
         Health: {
             status: string;
             /** Format: date-time */
@@ -2019,9 +2234,10 @@ export interface components {
          *     * `visit_cancelled` - Visit cancelled
          *     * `qualified_by_delay` - Qualified by delay
          *     * `deleted` - Deleted
+         *     * `restored` - Restored
          * @enum {string}
          */
-        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "call" | "visit_scheduled" | "visit_rescheduled" | "visit_updated" | "visit_confirmed" | "visit_done" | "visit_no_show" | "visit_cancelled" | "qualified_by_delay" | "deleted";
+        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "call" | "visit_scheduled" | "visit_rescheduled" | "visit_updated" | "visit_confirmed" | "visit_done" | "visit_no_show" | "visit_cancelled" | "qualified_by_delay" | "deleted" | "restored";
         LeadSettings: {
             qualify_by_delay_enabled: boolean;
             qualify_by_delay_hours: number;
@@ -2228,10 +2444,11 @@ export interface components {
          *     * `leads_waiting` - Leads waiting for an owner
          *     * `import_finished` - Import finished
          *     * `source_failing` - Lead source failing
+         *     * `unusual_activity` - Out-of-hours activity
          *     * `test` - Test
          * @enum {string}
          */
-        NotificationKindEnum: "lead_assigned" | "lead_claimable" | "re_enquiry" | "follow_up_due" | "follow_up_overdue" | "visit_booked" | "visit_reminder" | "lead_moved" | "qualified_by_delay" | "sla_breached" | "leads_waiting" | "import_finished" | "source_failing" | "test";
+        NotificationKindEnum: "lead_assigned" | "lead_claimable" | "re_enquiry" | "follow_up_due" | "follow_up_overdue" | "visit_booked" | "visit_reminder" | "lead_moved" | "qualified_by_delay" | "sla_breached" | "leads_waiting" | "import_finished" | "source_failing" | "unusual_activity" | "test";
         NotificationSettings: {
             /** @description The server has its push keys. */
             push_ready: boolean;
@@ -2284,6 +2501,13 @@ export interface components {
         };
         PaginatedAppointmentList: {
             data: components["schemas"]["Appointment"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
+        PaginatedAuditEntryList: {
+            data: components["schemas"]["AuditEntry"][];
             meta: {
                 next_cursor: string | null;
                 prev_cursor: string | null;
@@ -2684,6 +2908,12 @@ export interface components {
         RuleOrderRequest: {
             rule_ids: string[];
         };
+        Sample: {
+            /** Format: uuid */
+            id: string;
+            number: number;
+            name: string;
+        };
         Session: {
             /** Format: uuid */
             readonly id: string;
@@ -2858,6 +3088,11 @@ export interface components {
             spam: boolean;
             warnings: string[];
             problems: string[];
+        };
+        UndoCounts: {
+            restored?: number;
+            /** @description Left alone: someone changed them since. */
+            skipped?: number;
         };
         UnreadSummary: {
             unread: number;
@@ -3235,6 +3470,38 @@ export interface operations {
             };
         };
     };
+    audit_list: {
+        parameters: {
+            query?: {
+                actor?: string;
+                /** @description The part before the dot: leads, members… */
+                area?: string;
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                end?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                sensitive?: boolean | null;
+                start?: string;
+                target_id?: string;
+                target_type?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAuditEntryList"];
+                };
+            };
+        };
+    };
     auth_login_create: {
         parameters: {
             query?: never;
@@ -3571,6 +3838,54 @@ export interface operations {
             };
         };
     };
+    bulk_jobs_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BulkJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    bulk_jobs_undo_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                job_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BulkJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     health_retrieve: {
         parameters: {
             query?: never;
@@ -3671,10 +3986,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "text/plain": {
-                        data: string;
-                        meta: Record<string, never>;
-                    };
+                    "text/plain": string;
                 };
             };
         };
@@ -4617,6 +4929,106 @@ export interface operations {
             };
         };
     };
+    leads_bulk_create: {
+        parameters: {
+            query?: {
+                category?: ("disqualified" | "lost" | "open" | "qualified" | "won")[];
+                /** @description 'today' and 'due' use the workspace's day. */
+                follow_up?: "due" | "none" | "overdue" | "scheduled" | "today" | "upcoming";
+                /** @description Member id, 'me' or 'none'. */
+                owner?: string;
+                /** @description Project id, or 'none'. */
+                project?: string;
+                /** @description Name, email, phone (4+ digits) or lead number (L-1024). */
+                q?: string;
+                qualified_by_delay?: boolean;
+                /** @description ISO 8601 date-time. */
+                received_after?: string;
+                /** @description ISO 8601 date-time. */
+                received_before?: string;
+                /** @description next_follow_up_at needs a follow_up filter. */
+                sort?: "-created_at" | "-received_at" | "-stage_changed_at" | "created_at" | "next_follow_up_at";
+                source?: "api" | "call" | "google_ads" | "import" | "manual" | "meta_ads" | "other" | "partner" | "portal" | "referral" | "walk_in" | "website" | "whatsapp";
+                /** @description Stage ids. */
+                stage?: string[];
+                /** @description open = not won, lost or disqualified. */
+                status?: "closed" | "open";
+                /** @description Only leads nobody has worked yet. */
+                unworked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkApplyRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BulkJob"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_bulk_preview_create: {
+        parameters: {
+            query?: {
+                category?: ("disqualified" | "lost" | "open" | "qualified" | "won")[];
+                /** @description 'today' and 'due' use the workspace's day. */
+                follow_up?: "due" | "none" | "overdue" | "scheduled" | "today" | "upcoming";
+                /** @description Member id, 'me' or 'none'. */
+                owner?: string;
+                /** @description Project id, or 'none'. */
+                project?: string;
+                /** @description Name, email, phone (4+ digits) or lead number (L-1024). */
+                q?: string;
+                qualified_by_delay?: boolean;
+                /** @description ISO 8601 date-time. */
+                received_after?: string;
+                /** @description ISO 8601 date-time. */
+                received_before?: string;
+                /** @description next_follow_up_at needs a follow_up filter. */
+                sort?: "-created_at" | "-received_at" | "-stage_changed_at" | "created_at" | "next_follow_up_at";
+                source?: "api" | "call" | "google_ads" | "import" | "manual" | "meta_ads" | "other" | "partner" | "portal" | "referral" | "walk_in" | "website" | "whatsapp";
+                /** @description Stage ids. */
+                stage?: string[];
+                /** @description open = not won, lost or disqualified. */
+                status?: "closed" | "open";
+                /** @description Only leads nobody has worked yet. */
+                unworked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["BulkPreview"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     leads_claimable_list: {
         parameters: {
             query?: {
@@ -4637,6 +5049,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PaginatedLeadList"];
+                };
+            };
+        };
+    };
+    leads_export_create: {
+        parameters: {
+            query?: {
+                category?: ("disqualified" | "lost" | "open" | "qualified" | "won")[];
+                /** @description 'today' and 'due' use the workspace's day. */
+                follow_up?: "due" | "none" | "overdue" | "scheduled" | "today" | "upcoming";
+                /** @description Member id, 'me' or 'none'. */
+                owner?: string;
+                /** @description Project id, or 'none'. */
+                project?: string;
+                /** @description Name, email, phone (4+ digits) or lead number (L-1024). */
+                q?: string;
+                qualified_by_delay?: boolean;
+                /** @description ISO 8601 date-time. */
+                received_after?: string;
+                /** @description ISO 8601 date-time. */
+                received_before?: string;
+                /** @description next_follow_up_at needs a follow_up filter. */
+                sort?: "-created_at" | "-received_at" | "-stage_changed_at" | "created_at" | "next_follow_up_at";
+                source?: "api" | "call" | "google_ads" | "import" | "manual" | "meta_ads" | "other" | "partner" | "portal" | "referral" | "walk_in" | "website" | "whatsapp";
+                /** @description Stage ids. */
+                stage?: string[];
+                /** @description open = not won, lost or disqualified. */
+                status?: "closed" | "open";
+                /** @description Only leads nobody has worked yet. */
+                unworked?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ExportInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/csv": string;
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

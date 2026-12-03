@@ -25,6 +25,7 @@ const LeadSourcePage = lazyRouteComponent(() => import("../features/intake/LeadS
 const DistributionPage = lazyRouteComponent(() => import("../features/distribution/DistributionPage"), "DistributionPage");
 const ReportsPage = lazyRouteComponent(() => import("../features/reports/ReportsPage"), "ReportsPage");
 const TeamPage = lazyRouteComponent(() => import("../features/reports/TeamPage"), "TeamPage");
+const AuditLogPage = lazyRouteComponent(() => import("../features/settings/AuditLogPage"), "AuditLogPage");
 const NotificationSettingsPage = lazyRouteComponent(
   () => import("../features/notifications/NotificationSettingsPage"),
   "NotificationSettingsPage",
@@ -93,6 +94,7 @@ const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/set
 const distributionRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/distribution", component: DistributionPage });
 const availabilityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/availability", component: AvailabilityPage });
 const securityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/security", component: SecurityPage });
+const auditRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/audit", component: AuditLogPage });
 const notificationSettingsRoute = createRoute({
   getParentRoute: () => appRoute,
   path: "/settings/notifications",
@@ -126,6 +128,7 @@ const routeTree = rootRoute.addChildren([
     leadSourcesRoute,
     leadSourceRoute,
     notificationSettingsRoute,
+    auditRoute,
     goRoute,
     securityRoute,
   ]),

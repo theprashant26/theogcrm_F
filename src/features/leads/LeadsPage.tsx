@@ -17,6 +17,8 @@ import { can } from "../../lib/can";
 import { formatPhone, timeAgo } from "../../lib/format";
 import { followUpLabel, leadNumber } from "../../lib/leads";
 import { LEAD_VIEWS, visibleViews, type LeadQuery } from "../../lib/leadViews";
+import { BulkBar, type Selection } from "./BulkActions";
+import { ExportMenu } from "./ExportMenu";
 import { NewLeadForm } from "./NewLeadForm";
 import { useLeadOptions } from "./useLeadOptions";
 
@@ -56,6 +58,37 @@ export function LeadsPage() {
   });
   const rows = leads.data?.pages.flatMap((p) => p.data) ?? [];
 
+  // Selection: chosen ids, or every lead the view matches. A new view starts with nothing chosen.
+  const [chosen, setChosen] = useState<Set<string>>(new Set());
+  const [allMatching, setAllMatching] = useState(false);
+  const queryKey = JSON.stringify(query);
+  const [selectionFor, setSelectionFor] = useState(queryKey);
+  if (selectionFor !== queryKey) {
+    setSelectionFor(queryKey);
+    setChosen(new Set());
+    setAllMatching(false);
+  }
+  const canBulk = can(me, "leads", "assign") || can(me, "leads", "edit") || can(me, "leads", "delete");
+  const clear = () => {
+    setChosen(new Set());
+    setAllMatching(false);
+  };
+  const toggle = (id: string) =>
+    setChosen((current) => {
+      const next = new Set(current);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const pageChosen = rows.length > 0 && rows.every((r) => chosen.has(r.id));
+  const togglePage = () => setChosen(pageChosen ? new Set() : new Set(rows.map((r) => r.id)));
+  const selection: Selection | null = allMatching
+    ? { ids: null, label: "Every lead in this view" }
+    : chosen.size > 0
+      ? { ids: [...chosen].slice(0, 1000), label: `${chosen.size} selected` }
+      : null;
+  const select = canBulk ? { chosen, toggle, pageChosen, togglePage, allMatching } : undefined;
+
   return (
     <>
       <PageHeader
@@ -64,6 +97,7 @@ export function LeadsPage() {
         action={
           !adding && (
             <div className="flex gap-2">
+              {can(me, "leads", "export") && <ExportMenu query={query} ids={selection?.ids ?? null} />}
               {can(me, "leads", "import") && (
                 <Link to="/leads/import" className={buttonClass("secondary")}>
                   <Upload className="size-4" /> Import
@@ -160,8 +194,29 @@ export function LeadsPage() {
           </div>
         ) : (
           <>
-            <LeadTable rows={rows} />
-            <LeadCards rows={rows} />
+            {select && (pageChosen || allMatching) && (
+              <div className="flex flex-wrap items-center justify-center gap-2 border-b border-line bg-primary-soft/50 px-4 py-2 text-[13px] text-ink">
+                {allMatching ? (
+                  <>
+                    Every lead in this view is selected.
+                    <button type="button" className="font-medium text-primary hover:underline" onClick={clear}>
+                      Clear selection
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    All {rows.length} shown are selected.
+                    {leads.hasNextPage && (
+                      <button type="button" className="font-medium text-primary hover:underline" onClick={() => setAllMatching(true)}>
+                        Select every lead in this view
+                      </button>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+            <LeadTable rows={rows} select={select} />
+            <LeadCards rows={rows} select={select} />
             {leads.hasNextPage && (
               <div className="border-t border-line p-3 text-center">
                 <Button variant="ghost" busy={leads.isFetchingNextPage} onClick={() => leads.fetchNextPage()}>
@@ -172,16 +227,29 @@ export function LeadsPage() {
           </>
         )}
       </Panel>
+      {selection && <BulkBar selection={selection} query={query} onClear={clear} />}
+      {selection && <div className="h-16" aria-hidden="true" />}
     </>
   );
 }
 
-function LeadTable({ rows }: { rows: Lead[] }) {
+type Select = { chosen: Set<string>; toggle: (id: string) => void; pageChosen: boolean; togglePage: () => void; allMatching: boolean } | undefined;
+
+function Check({ checked, label, onChange }: { checked: boolean; label: string; onChange: () => void }) {
+  return <input type="checkbox" aria-label={label} className="size-4 cursor-pointer accent-[var(--og-primary)]" checked={checked} onChange={onChange} />;
+}
+
+function LeadTable({ rows, select }: { rows: Lead[]; select: Select }) {
   return (
     <table className="hidden w-full text-left text-sm md:table">
       <thead>
         <tr className="border-b border-line text-[13px] text-muted">
-          <th className="px-5 py-3 font-medium">Lead</th>
+          {select && (
+            <th className="w-10 py-3 pl-5">
+              <Check checked={select.pageChosen || select.allMatching} label="Select all shown" onChange={select.togglePage} />
+            </th>
+          )}
+          <th className={cx("py-3 pr-5 font-medium", select ? "pl-3" : "pl-5")}>Lead</th>
           <th className="px-3 py-3 font-medium">Project</th>
           <th className="px-3 py-3 font-medium">Stage</th>
           <th className="px-3 py-3 font-medium">Owner</th>
@@ -193,8 +261,13 @@ function LeadTable({ rows }: { rows: Lead[] }) {
         {rows.map((lead) => {
           const followUp = followUpLabel(lead.next_follow_up_at);
           return (
-            <tr key={lead.id} className="group hover:bg-canvas">
-              <td className="px-5 py-3">
+            <tr key={lead.id} className={cx("group hover:bg-canvas", select?.chosen.has(lead.id) && "bg-primary-soft/40")}>
+              {select && (
+                <td className="py-3 pl-5">
+                  <Check checked={select.allMatching || select.chosen.has(lead.id)} label={`Select ${lead.name || leadNumber(lead.number)}`} onChange={() => select.toggle(lead.id)} />
+                </td>
+              )}
+              <td className={cx("py-3 pr-5", select ? "pl-3" : "pl-5")}>
                 <Link to="/leads/$leadId" params={{ leadId: lead.id }} className="block">
                   <span className="font-medium text-ink group-hover:text-primary">{lead.name || "No name"}</span>
                   <span className="block text-[13px] text-muted tabular-nums">
@@ -222,14 +295,19 @@ function LeadTable({ rows }: { rows: Lead[] }) {
   );
 }
 
-function LeadCards({ rows }: { rows: Lead[] }) {
+function LeadCards({ rows, select }: { rows: Lead[]; select: Select }) {
   return (
     <ul className="divide-y divide-line md:hidden">
       {rows.map((lead) => {
         const followUp = followUpLabel(lead.next_follow_up_at);
         return (
-          <li key={lead.id}>
-            <Link to="/leads/$leadId" params={{ leadId: lead.id }} className="block px-4 py-3.5 active:bg-canvas">
+          <li key={lead.id} className={cx("flex items-start", select?.chosen.has(lead.id) && "bg-primary-soft/40")}>
+            {select && (
+              <span className="py-4 pl-4">
+                <Check checked={select.allMatching || select.chosen.has(lead.id)} label={`Select ${lead.name || leadNumber(lead.number)}`} onChange={() => select.toggle(lead.id)} />
+              </span>
+            )}
+            <Link to="/leads/$leadId" params={{ leadId: lead.id }} className="block min-w-0 flex-1 px-4 py-3.5 active:bg-canvas">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <p className="truncate font-medium text-ink">{lead.name || "No name"}</p>
