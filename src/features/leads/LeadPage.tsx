@@ -16,8 +16,10 @@ import { Alert, Chip, Panel } from "../../design-system/Panel";
 import { can, scopeOf } from "../../lib/can";
 import { formatPhone, timeAgo } from "../../lib/format";
 import { SOURCE_LABEL, followUpLabel, fromLocalInput, leadNumber, quickFollowUps, shortDateTime, toLocalInput, whatsappLink } from "../../lib/leads";
+import { CallLogger } from "./CallLogger";
 import { LeadEditForm } from "./LeadEditForm";
 import { LeadTimeline } from "./LeadTimeline";
+import { LeadVisits } from "./LeadVisits";
 import { StageMover } from "./StageMover";
 import { CONFLICT_MESSAGE, isConflict, useLeadCache, useLeadPatch } from "./useLeadMutations";
 import { useLeadOptions } from "./useLeadOptions";
@@ -73,7 +75,11 @@ function LeadDetail({ lead }: { lead: Lead }) {
         </div>
         <div className="flex flex-wrap gap-2">
           {phone && (
-            <a href={`tel:${phone}`} className={buttonClass("secondary")}>
+            <a
+              href={`tel:${phone}`}
+              className={buttonClass("secondary")}
+              onClick={() => canEdit && document.getElementById("log-call")?.scrollIntoView({ behavior: "smooth", block: "center" })}
+            >
               <Phone className="size-4" aria-hidden="true" /> Call
             </a>
           )}
@@ -102,8 +108,10 @@ function LeadDetail({ lead }: { lead: Lead }) {
           <Details lead={lead} showOwner={!canAssign} />
           <FollowUp key={`f${lead.version}`} lead={lead} canEdit={canEdit} />
           {canAssign && <Owner key={`o${lead.version}`} lead={lead} />}
+          <LeadVisits lead={lead} canEdit={canEdit} />
         </div>
         <div className="grid content-start gap-6">
+          {canEdit && <CallLogger key={`c${lead.id}`} lead={lead} />}
           {canEdit && <StageMover key={`s${lead.version}`} lead={lead} />}
           <LeadTimeline lead={lead} canNote={canEdit} />
         </div>
@@ -151,6 +159,19 @@ function Details({ lead, showOwner }: { lead: Lead; showOwner: boolean }) {
         {showOwner && <Row label="Owner">{lead.owner?.name ?? <span className="text-muted">Unassigned</span>}</Row>}
         <Row label="Received">
           {shortDateTime(lead.received_at)} <span className="text-muted">· {timeAgo(lead.received_at)}</span>
+        </Row>
+        <Row label="Calls">
+          {lead.call_attempts === 0 ? (
+            <span className="text-muted">None yet</span>
+          ) : (
+            <>
+              {lead.call_attempts} attempt{lead.call_attempts === 1 ? "" : "s"}
+              <span className="text-muted">
+                {" · "}
+                {lead.last_contacted_at ? `last reached ${timeAgo(lead.last_contacted_at)}` : "not reached yet"}
+              </span>
+            </>
+          )}
         </Row>
         <Row label="First worked">{lead.first_worked_at ? timeAgo(lead.first_worked_at) : <span className="text-muted">Not yet</span>}</Row>
         {lead.notes && (

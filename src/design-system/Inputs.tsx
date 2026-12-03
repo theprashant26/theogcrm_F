@@ -3,7 +3,7 @@ import { useId, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttr
 import { cx } from "./cx";
 
 const CONTROL =
-  "w-full rounded-lg border bg-surface px-3 text-base text-ink transition-colors focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary/25 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px]";
+  "w-full min-w-0 rounded-lg border bg-surface px-3 text-base text-ink transition-colors focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary/25 disabled:cursor-not-allowed disabled:opacity-60 sm:text-[15px]";
 
 type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & { label?: string; error?: string; children: ReactNode };
 

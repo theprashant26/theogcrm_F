@@ -48,12 +48,12 @@ export function StageMover({ lead }: { lead: Lead }) {
 
   return (
     <Panel title="Stage">
-      <form onSubmit={submit} className="grid gap-4 p-5">
+      <form onSubmit={submit} className="@container grid gap-4 p-5">
         <p className="text-sm text-muted">
           In <span className="font-medium text-ink">{lead.stage.name}</span> since {timeAgo(lead.stage_changed_at)}.
         </p>
         {move.error && <Alert>{isConflict(move.error) ? CONFLICT_MESSAGE : errorMessage(move.error)}</Alert>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 @md:grid-cols-2">
           <Select
             label="Move to"
             value={stageId}

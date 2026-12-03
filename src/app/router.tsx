@@ -8,10 +8,12 @@ import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { MembersPage } from "../features/settings/MembersPage";
 import { SecurityPage } from "../features/settings/SecurityPage";
 import { WorkspaceSettingsPage } from "../features/settings/WorkspaceSettingsPage";
+import { VisitsPage } from "../features/visits/VisitsPage";
 import { AppShell } from "../features/shell/AppShell";
 import { NotFound } from "../features/shell/NotFound";
 import { isLeadView, type LeadView } from "../lib/leadViews";
 import { safeRedirect } from "../lib/redirect";
+import { isVisitTab, type VisitTab } from "../lib/visitTabs";
 
 const text = (value: unknown) => (typeof value === "string" && value.trim() ? value : undefined);
 
@@ -42,6 +44,15 @@ const leadsRoute = createRoute({
   component: LeadsPage,
 });
 const leadRoute = createRoute({ getParentRoute: () => appRoute, path: "/leads/$leadId", component: LeadPage });
+const visitsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/visits",
+  validateSearch: (search: Record<string, unknown>): { when?: VisitTab; mine?: true } => ({
+    when: isVisitTab(search.when) ? search.when : undefined,
+    mine: search.mine === true || search.mine === "true" ? true : undefined,
+  }),
+  component: VisitsPage,
+});
 const projectsRoute = createRoute({ getParentRoute: () => appRoute, path: "/projects", component: ProjectsPage });
 const membersRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/members", component: MembersPage });
 const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/workspace", component: WorkspaceSettingsPage });
@@ -49,7 +60,7 @@ const securityRoute = createRoute({ getParentRoute: () => appRoute, path: "/sett
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([homeRoute, leadsRoute, leadRoute, projectsRoute, membersRoute, workspaceRoute, securityRoute]),
+  appRoute.addChildren([homeRoute, leadsRoute, leadRoute, visitsRoute, projectsRoute, membersRoute, workspaceRoute, securityRoute]),
 ]);
 
 export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFound });

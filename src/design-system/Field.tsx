@@ -24,7 +24,7 @@ export function Field({ label, hint, error, className, id, ...rest }: Props) {
         aria-describedby={describedBy}
         {...rest}
         className={cx(
-          "h-11 w-full rounded-lg border bg-surface px-3 text-base text-ink placeholder:text-muted sm:text-[15px]",
+          "h-11 w-full min-w-0 rounded-lg border bg-surface px-3 text-base text-ink placeholder:text-muted sm:text-[15px]",
           "transition-colors focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary/25",
           error ? "border-danger" : "border-line",
         )}

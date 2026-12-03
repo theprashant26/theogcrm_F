@@ -9,6 +9,7 @@ import { cx } from "../../design-system/cx";
 import { Chip, PageHeader, Panel } from "../../design-system/Panel";
 import { SCOPE_LABEL, can, scopeOf, type Scope } from "../../lib/can";
 import { greeting, longDate, timeAgo } from "../../lib/format";
+import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL, timeOfDay } from "../../lib/activities";
 import { followUpLabel } from "../../lib/leads";
 import { LEAD_VIEWS, type LeadView } from "../../lib/leadViews";
 
@@ -47,6 +48,10 @@ function WorkToday() {
   });
   const due = useQuery(listOf("due"));
   const fresh = useQuery(listOf("unworked"));
+  const visits = useQuery({
+    queryKey: ["appointments", "home-today"],
+    queryFn: () => unwrapPage(api.GET("/api/v1/appointments", { params: { query: { when: "today", host: "me", limit: 20 } } })),
+  });
   const s = summary.data;
 
   const tiles: { label: string; value: number | null | undefined; view: LeadView; alert?: boolean }[] = [
@@ -56,24 +61,57 @@ function WorkToday() {
     { label: "Not worked yet", value: s?.unworked, view: "unworked" },
   ];
   if (s?.unassigned != null) tiles.push({ label: "Unassigned", value: s.unassigned, view: "unassigned", alert: s.unassigned > 0 });
+  const tileClass = "rounded-xl border border-line bg-surface px-4 py-3.5 transition-colors";
+  const figure = (value: number | null | undefined, alert?: boolean) => (
+    <p className={cx("mt-1 text-[28px] leading-none font-semibold tabular-nums", alert ? "text-danger" : "text-ink")}>{value ?? "–"}</p>
+  );
 
   return (
     <>
-      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fit,minmax(9.5rem,1fr))]">
         {tiles.map((tile) => (
-          <Link
-            key={tile.label}
-            to="/leads"
-            search={{ view: tile.view }}
-            className="rounded-xl border border-line bg-surface px-4 py-3.5 transition-colors hover:border-primary"
-          >
+          <Link key={tile.label} to="/leads" search={{ view: tile.view }} className={cx(tileClass, "hover:border-primary")}>
             <p className="text-[13px] text-muted">{tile.label}</p>
-            <p className={cx("mt-1 text-[28px] leading-none font-semibold tabular-nums", tile.alert ? "text-danger" : "text-ink")}>
-              {tile.value ?? "–"}
-            </p>
+            {figure(tile.value, tile.alert)}
           </Link>
         ))}
+        <Link to="/visits" search={{ when: "today" }} className={cx(tileClass, "hover:border-primary")}>
+          <p className="text-[13px] text-muted">Visits today</p>
+          {figure(s?.visits_today)}
+        </Link>
+        <div className={tileClass}>
+          <p className="text-[13px] text-muted">Calls I logged today</p>
+          {figure(s?.calls_today)}
+        </div>
       </div>
+      {(visits.data?.data.length ?? 0) > 0 && (
+        <Panel
+          title="My visits today"
+          className="mb-6"
+          action={
+            <Link to="/visits" search={{ when: "today" }} className="text-sm font-medium text-primary hover:underline">
+              Open visits
+            </Link>
+          }
+        >
+          <ul className="divide-y divide-line">
+            {visits.data?.data.map((visit) => (
+              <li key={visit.id}>
+                <Link to="/leads/$leadId" params={{ leadId: visit.lead.id }} className="flex items-center gap-4 px-5 py-3 hover:bg-canvas">
+                  <span className="w-20 shrink-0 text-sm font-semibold text-ink tabular-nums">{timeOfDay(visit.scheduled_at)}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-ink">{visit.lead.name || "No name"}</span>
+                    <span className="block truncate text-[13px] text-muted">
+                      {[VISIT_KIND_LABEL[visit.kind], visit.project?.name, visit.location].filter(Boolean).join(" · ")}
+                    </span>
+                  </span>
+                  <Chip tone={visit.status === "confirmed" || visit.status === "done" ? "success" : "primary"}>{VISIT_STATUS_LABEL[visit.status]}</Chip>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
       <div className="mb-6 grid gap-6 lg:grid-cols-2">
         <MiniList
           title="Follow-ups due"

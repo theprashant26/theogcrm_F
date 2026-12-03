@@ -4,6 +4,70 @@
  */
 
 export interface paths {
+    "/api/v1/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["appointments_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/{appointment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["appointments_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["appointments_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/appointments/{appointment_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["appointments_status_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/appointments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["appointments_summary_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -229,6 +293,22 @@ export interface paths {
         patch: operations["leads_partial_update"];
         trace?: never;
     };
+    "/api/v1/leads/{lead_id}/appointments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_appointments_list"];
+        put?: never;
+        post: operations["leads_appointments_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{lead_id}/assign": {
         parameters: {
             query?: never;
@@ -239,6 +319,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["leads_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/calls": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["leads_calls_list"];
+        put?: never;
+        post: operations["leads_calls_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -573,6 +669,114 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        Appointment: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["AppointmentKindEnum"];
+            status: components["schemas"]["AppointmentStatusEnum"];
+            /** Format: date-time */
+            scheduled_at: string;
+            /** Format: int64 */
+            duration_minutes: number;
+            location: string;
+            /** @description The plan: who is coming, what to show. */
+            notes: string;
+            /** @description What happened. */
+            outcome_note: string;
+            /** Format: date-time */
+            confirmed_at: string | null;
+            /** Format: date-time */
+            completed_at: string | null;
+            /** Format: date-time */
+            cancelled_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly lead: components["schemas"]["AppointmentLead"];
+            readonly project: components["schemas"]["ProjectRef"] | null;
+            readonly host: components["schemas"]["MemberRef"] | null;
+        };
+        AppointmentCreateRequest: {
+            /** @default site_visit */
+            kind?: components["schemas"]["AppointmentKindEnum"];
+            /** Format: date-time */
+            scheduled_at: string;
+            /** @default 60 */
+            duration_minutes?: number;
+            /**
+             * @description Defaults to the project's location.
+             * @default
+             */
+            location?: string;
+            /**
+             * Format: uuid
+             * @description Defaults to the lead's owner.
+             */
+            host_id?: string | null;
+            /** @default  */
+            notes?: string;
+            /**
+             * Format: uuid
+             * @description Also move the lead to this stage.
+             */
+            stage_id?: string | null;
+        };
+        /**
+         * @description * `site_visit` - Site visit
+         *     * `meeting` - Meeting
+         * @enum {string}
+         */
+        AppointmentKindEnum: "site_visit" | "meeting";
+        /** @description The lead behind a visit, with its phone passed through the viewer's field rules. */
+        AppointmentLead: {
+            /** Format: uuid */
+            readonly id: string;
+            /**
+             * Format: int64
+             * @description Readable number, shown as L-<number>.
+             */
+            number: number;
+            readonly name: string;
+            readonly phone: string | null;
+            readonly masked: string[];
+            readonly stage: components["schemas"]["Stage"];
+            readonly owner: components["schemas"]["MemberRef"] | null;
+        };
+        AppointmentResult: {
+            appointment: components["schemas"]["Appointment"];
+            lead: components["schemas"]["Lead"];
+        };
+        /**
+         * @description * `scheduled` - Scheduled
+         *     * `confirmed` - Confirmed
+         *     * `done` - Done
+         *     * `no_show` - No-show
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        AppointmentStatusEnum: "scheduled" | "confirmed" | "done" | "no_show" | "cancelled";
+        AppointmentStatusRequest: {
+            status: components["schemas"]["AppointmentStatusStatusEnum"];
+            /**
+             * @description What happened.
+             * @default
+             */
+            note?: string;
+            /**
+             * Format: uuid
+             * @description Also move the lead to this stage.
+             */
+            stage_id?: string | null;
+            /** Format: uuid */
+            reason_id?: string | null;
+        };
+        /**
+         * @description * `confirmed` - Confirmed
+         *     * `done` - Done
+         *     * `no_show` - No-show
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        AppointmentStatusStatusEnum: "confirmed" | "done" | "no_show" | "cancelled";
         AssignRequest: {
             /**
              * Format: uuid
@@ -594,6 +798,68 @@ export interface components {
          * @enum {string}
          */
         AuthenticatedStatusEnum: "authenticated";
+        Call: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly lead_id: string;
+            readonly member: components["schemas"]["MemberRef"] | null;
+            direction: components["schemas"]["CallDirectionEnum"];
+            outcome: components["schemas"]["CallOutcomeEnum"];
+            /** Format: int64 */
+            duration_seconds: number | null;
+            note: string;
+            /** Format: date-time */
+            happened_at: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        CallCreateRequest: {
+            outcome: components["schemas"]["CallOutcomeEnum"];
+            /** @default outbound */
+            direction?: components["schemas"]["CallDirectionEnum"];
+            duration_seconds?: number | null;
+            /** @default  */
+            note?: string;
+            /**
+             * Format: date-time
+             * @description Defaults to now.
+             */
+            happened_at?: string | null;
+            /**
+             * Format: date-time
+             * @description Sets the lead's next follow-up; null clears it.
+             */
+            call_back_at?: string | null;
+            /**
+             * Format: uuid
+             * @description Also move the lead to this stage.
+             */
+            stage_id?: string | null;
+            /** Format: uuid */
+            reason_id?: string | null;
+        };
+        /**
+         * @description * `outbound` - Outgoing
+         *     * `inbound` - Incoming
+         * @enum {string}
+         */
+        CallDirectionEnum: "outbound" | "inbound";
+        /**
+         * @description * `connected` - Connected
+         *     * `not_picked` - Didn't pick up
+         *     * `not_reachable` - Not reachable
+         *     * `switched_off` - Switched off
+         *     * `busy` - Busy
+         *     * `call_back` - Asked to call back
+         *     * `wrong_number` - Wrong number
+         * @enum {string}
+         */
+        CallOutcomeEnum: "connected" | "not_picked" | "not_reachable" | "switched_off" | "busy" | "call_back" | "wrong_number";
+        CallResult: {
+            call: components["schemas"]["Call"];
+            lead: components["schemas"]["Lead"];
+        };
         Capabilities: {
             modules: {
                 [key: string]: {
@@ -674,9 +940,19 @@ export interface components {
             readonly stage_changed_at: string;
             /**
              * Format: date-time
-             * @description First stage change or note by a person.
+             * @description When a person first logged work: a call, visit, stage move or note.
              */
             readonly first_worked_at: string | null;
+            readonly call_attempts: number;
+            /** Format: date-time */
+            readonly last_call_at: string | null;
+            /**
+             * Format: date-time
+             * @description First call where the person was reached.
+             */
+            readonly first_contacted_at: string | null;
+            /** Format: date-time */
+            readonly last_contacted_at: string | null;
             /** Format: date-time */
             readonly qualified_by_delay_at: string | null;
             /** Format: date-time */
@@ -693,22 +969,22 @@ export interface components {
         };
         LeadCreateRequest: {
             /** @default  */
-            name: string;
+            name?: string;
             /** @default  */
-            phone: string;
+            phone?: string;
             email?: string;
             /** Format: uuid */
             project_id?: string | null;
             /** @default manual */
-            source: components["schemas"]["SourceEnum"];
+            source?: components["schemas"]["SourceEnum"];
             /** @default  */
-            source_detail: string;
+            source_detail?: string;
             /** @default  */
-            city: string;
+            city?: string;
             /** @default  */
-            budget: string;
+            budget?: string;
             /** @default  */
-            notes: string;
+            notes?: string;
             /**
              * Format: uuid
              * @description Leave out to own the lead yourself.
@@ -738,11 +1014,19 @@ export interface components {
          *     * `updated` - Details updated
          *     * `follow_up` - Follow-up set
          *     * `note` - Note
+         *     * `call` - Call
+         *     * `visit_scheduled` - Visit scheduled
+         *     * `visit_rescheduled` - Visit rescheduled
+         *     * `visit_updated` - Visit updated
+         *     * `visit_confirmed` - Visit confirmed
+         *     * `visit_done` - Visit done
+         *     * `visit_no_show` - No-show
+         *     * `visit_cancelled` - Visit cancelled
          *     * `qualified_by_delay` - Qualified by delay
          *     * `deleted` - Deleted
          * @enum {string}
          */
-        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "qualified_by_delay" | "deleted";
+        LeadEventKindEnum: "created" | "re_enquiry" | "stage_changed" | "assigned" | "updated" | "follow_up" | "note" | "call" | "visit_scheduled" | "visit_rescheduled" | "visit_updated" | "visit_confirmed" | "visit_done" | "visit_no_show" | "visit_cancelled" | "qualified_by_delay" | "deleted";
         LeadSettings: {
             qualify_by_delay_enabled: boolean;
             qualify_by_delay_hours: number;
@@ -754,6 +1038,10 @@ export interface components {
             unworked: number;
             /** @description Only for members who see every lead. */
             unassigned: number | null;
+            /** @description Calls you logged today. */
+            calls_today: number;
+            /** @description Visits and meetings today that you host or whose lead you own. */
+            visits_today: number;
         };
         LoginRequest: {
             /** Format: email */
@@ -772,13 +1060,13 @@ export interface components {
             /** Format: email */
             email: string;
             /** @default  */
-            first_name: string;
+            first_name?: string;
             /** @default  */
-            last_name: string;
+            last_name?: string;
             /** @default  */
-            phone: string;
+            phone?: string;
             /** @default  */
-            title: string;
+            title?: string;
             /** @description Only used when the person is new to OG CRM. */
             password?: string;
             role_keys: string[];
@@ -844,6 +1132,13 @@ export interface components {
          * @enum {string}
          */
         OtpRequiredStatusEnum: "otp_required";
+        PaginatedAppointmentList: {
+            data: components["schemas"]["Appointment"][];
+            meta: {
+                next_cursor: string | null;
+                prev_cursor: string | null;
+            };
+        };
         PaginatedLeadEventList: {
             data: components["schemas"]["LeadEvent"][];
             meta: {
@@ -871,6 +1166,18 @@ export interface components {
                 next_cursor: string | null;
                 prev_cursor: string | null;
             };
+        };
+        PatchedAppointmentUpdateRequest: {
+            /**
+             * Format: date-time
+             * @description A new time puts it back to 'scheduled'.
+             */
+            scheduled_at?: string;
+            duration_minutes?: number;
+            location?: string;
+            /** Format: uuid */
+            host_id?: string | null;
+            notes?: string;
         };
         PatchedLeadSettingsRequest: {
             qualify_by_delay_enabled?: boolean;
@@ -1089,7 +1396,7 @@ export interface components {
             /** Format: uuid */
             reason_id?: string | null;
             /** @default  */
-            note: string;
+            note?: string;
         };
         StepUpResult: {
             status: components["schemas"]["StepUpResultStatusEnum"];
@@ -1134,6 +1441,15 @@ export interface components {
             phone: string;
             timezone: string;
         };
+        VisitSummary: {
+            today: number;
+            /** @description Not yet confirmed, in the next three days. */
+            to_confirm: number;
+            weekend_total: number;
+            weekend_confirmed: number;
+            /** Format: date */
+            weekend_starts: string;
+        };
         Workspace: {
             /** Format: uuid */
             readonly id: string;
@@ -1149,7 +1465,7 @@ export interface components {
         WorkspaceCreateRequest: {
             name: string;
             /** @default Asia/Kolkata */
-            timezone: string;
+            timezone?: string;
             /**
              * Format: email
              * @description An existing user to own it. Defaults to you.
@@ -1178,6 +1494,140 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    appointments_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Member id or 'me'. */
+                host?: string;
+                kind?: "meeting" | "site_visit";
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /** @description Project id. */
+                project?: string;
+                status?: ("cancelled" | "confirmed" | "done" | "no_show" | "scheduled")[];
+                /** @description Days are the workspace's days. */
+                when?: "past" | "to_confirm" | "today" | "upcoming" | "week" | "weekend";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedAppointmentList"];
+                };
+            };
+        };
+    };
+    appointments_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Appointment"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    appointments_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAppointmentUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AppointmentResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    appointments_status_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                appointment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentStatusRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AppointmentResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    appointments_summary_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["VisitSummary"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     auth_login_create: {
         parameters: {
             query?: never;
@@ -1619,6 +2069,58 @@ export interface operations {
             };
         };
     };
+    leads_appointments_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Appointment"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_appointments_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AppointmentCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AppointmentResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     leads_assign_create: {
         parameters: {
             query?: never;
@@ -1641,6 +2143,61 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_calls_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Call"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_calls_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description Send the lead's version to guard a stage move. */
+                "If-Match"?: string;
+            };
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CallCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["CallResult"];
                         meta: Record<string, never>;
                     };
                 };

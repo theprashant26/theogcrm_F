@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { Building2, LogOut, Menu, Settings2, ShieldCheck, Sun, Target, Users, X } from "lucide-react";
+import { Building2, CalendarCheck, LogOut, Menu, Settings2, ShieldCheck, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
@@ -94,6 +94,7 @@ function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: 
       items: [
         { to: "/" as const, label: "My day", Icon: Sun, show: true },
         { to: "/leads" as const, label: "Leads", Icon: Target, show: can(me, "leads", "view") },
+        { to: "/visits" as const, label: "Visits", Icon: CalendarCheck, show: can(me, "leads", "view") },
         { to: "/projects" as const, label: "Projects", Icon: Building2, show: can(me, "projects", "view") },
       ],
     },

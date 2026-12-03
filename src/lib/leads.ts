@@ -1,4 +1,23 @@
-import type { LeadEvent, Source, StageCategory } from "../api/types";
+import type { AppointmentKind, CallOutcome, LeadEvent, Source, StageCategory } from "../api/types";
+import { OUTCOME_LABEL, VISIT_KIND_LABEL, formatDuration } from "./activities";
+
+const VISIT_VERB: Record<string, string> = {
+  visit_scheduled: "scheduled for",
+  visit_rescheduled: "moved to",
+  visit_updated: "updated for",
+  visit_confirmed: "confirmed for",
+  visit_done: "done",
+  visit_no_show: "missed: they didn't come",
+  visit_cancelled: "cancelled",
+};
+
+function describeVisit(kind: string, d: Record<string, unknown>): string {
+  const what = VISIT_KIND_LABEL[d.visit_kind as AppointmentKind] ?? "Visit";
+  const at = d.at ? shortDateTime(d.at as string) : "";
+  const where = d.location ? ` · ${d.location}` : "";
+  const withTime = ["visit_scheduled", "visit_rescheduled", "visit_updated", "visit_confirmed"].includes(kind);
+  return withTime ? `${what} ${VISIT_VERB[kind]} ${at}${where}` : `${what} ${VISIT_VERB[kind]}${at ? ` (${at})` : ""}`;
+}
 
 export const SOURCE_LABEL: Record<Source, string> = {
   meta_ads: "Meta ads",
@@ -119,6 +138,20 @@ export function describeEvent(event: LeadEvent): string {
       return d.at ? `Follow-up set for ${shortDateTime(d.at as string)}` : "Follow-up cleared";
     case "note":
       return "Note";
+    case "call": {
+      const outcome = OUTCOME_LABEL[d.outcome as CallOutcome] ?? "Call";
+      const who = d.direction === "inbound" ? "Incoming call" : "Call";
+      const length = formatDuration(d.duration_seconds as number | null);
+      return `${who}: ${outcome}${length ? ` · ${length}` : ""}`;
+    }
+    case "visit_scheduled":
+    case "visit_rescheduled":
+    case "visit_updated":
+    case "visit_confirmed":
+    case "visit_done":
+    case "visit_no_show":
+    case "visit_cancelled":
+      return describeVisit(event.kind, d);
     case "qualified_by_delay":
       return `Counted as qualified: not worked within ${d.hours} hours`;
     case "deleted":

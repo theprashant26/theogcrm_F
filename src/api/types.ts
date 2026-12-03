@@ -27,3 +27,11 @@ export type ProjectInput = Schemas["ProjectRequest"];
 export type MemberRef = Schemas["MemberRef"];
 export type Source = Schemas["SourceEnum"];
 export type StageCategory = Schemas["CategoryEnum"];
+
+export type Call = Schemas["Call"];
+export type CallOutcome = Schemas["CallOutcomeEnum"];
+export type CallDirection = Schemas["CallDirectionEnum"];
+export type Appointment = Schemas["Appointment"];
+export type AppointmentStatus = Schemas["AppointmentStatusEnum"];
+export type AppointmentKind = Schemas["AppointmentKindEnum"];
+export type VisitSummary = Schemas["VisitSummary"];
