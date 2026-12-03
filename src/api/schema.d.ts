@@ -1152,6 +1152,105 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/reports/breakdown": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_breakdown_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/leads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The exact leads behind a number. Only leads the viewer may see, with their usual masking. */
+        get: operations["reports_leads_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the filters can offer this viewer: only people, teams and projects inside their scope. */
+        get: operations["reports_options_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_overview_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/team": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Team performance: each owner's leads from the period, ranked by the qualification index. */
+        get: operations["reports_team_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports/trend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reports_trend_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/roles": {
         parameters: {
             query?: never;
@@ -1254,6 +1353,16 @@ export interface components {
     schemas: {
         ActionTokenRequest: {
             token: string;
+        };
+        Activity: {
+            calls: number;
+            calls_connected: number;
+            visits_booked: number;
+            visits_done: number;
+            qualified: number;
+            won: number;
+            lost: number;
+            repeat_enquiries: number;
         };
         Appointment: {
             /** Format: uuid */
@@ -1461,6 +1570,36 @@ export interface components {
             /** Format: time */
             work_end?: string | null;
         };
+        Breakdown: {
+            period: components["schemas"]["Period"];
+            dimension: components["schemas"]["DimensionEnum"];
+            rows: components["schemas"]["BreakdownRow"][];
+        };
+        BreakdownRow: {
+            key: string | null;
+            label: string;
+            leads: number;
+            contacted: number;
+            qualified: number;
+            qualified_by_delay: number;
+            qualified_total: number;
+            visits_done: number;
+            won: number;
+            lost: number;
+            disqualified: number;
+            lost_or_disqualified: number;
+            qualified_then_lost: number;
+            closed_without_contact: number;
+            not_worked: number;
+            open: number;
+        };
+        /**
+         * @description * `day` - day
+         *     * `week` - week
+         *     * `month` - month
+         * @enum {string}
+         */
+        BucketEnum: "day" | "week" | "month";
         Call: {
             /** Format: uuid */
             readonly id: string;
@@ -1561,10 +1700,49 @@ export interface components {
             challenge_id: string;
             code: string;
         };
+        Counts: {
+            leads: number;
+            contacted: number;
+            qualified: number;
+            qualified_by_delay: number;
+            qualified_total: number;
+            visits_done: number;
+            won: number;
+            lost: number;
+            disqualified: number;
+            lost_or_disqualified: number;
+            qualified_then_lost: number;
+            closed_without_contact: number;
+            not_worked: number;
+            open: number;
+        };
         CrmField: {
             key: string;
             label: string;
         };
+        Definition: {
+            key: components["schemas"]["DefinitionKeyEnum"];
+            label: string;
+            description: string;
+        };
+        /**
+         * @description * `leads` - leads
+         *     * `contacted` - contacted
+         *     * `qualified` - qualified
+         *     * `qualified_by_delay` - qualified_by_delay
+         *     * `qualified_total` - qualified_total
+         *     * `visits_done` - visits_done
+         *     * `won` - won
+         *     * `lost` - lost
+         *     * `disqualified` - disqualified
+         *     * `lost_or_disqualified` - lost_or_disqualified
+         *     * `qualified_then_lost` - qualified_then_lost
+         *     * `closed_without_contact` - closed_without_contact
+         *     * `not_worked` - not_worked
+         *     * `open` - open
+         * @enum {string}
+         */
+        DefinitionKeyEnum: "leads" | "contacted" | "qualified" | "qualified_by_delay" | "qualified_total" | "visits_done" | "won" | "lost" | "disqualified" | "lost_or_disqualified" | "qualified_then_lost" | "closed_without_contact" | "not_worked" | "open";
         Device: {
             /** Format: uuid */
             readonly id: string;
@@ -1575,6 +1753,14 @@ export interface components {
             last_success_at: string | null;
             readonly current: boolean;
         };
+        /**
+         * @description * `source` - source
+         *     * `project` - project
+         *     * `owner` - owner
+         *     * `city` - city
+         * @enum {string}
+         */
+        DimensionEnum: "source" | "project" | "owner" | "city";
         Health: {
             status: string;
             /** Format: date-time */
@@ -2068,6 +2254,11 @@ export interface components {
             /** Format: time */
             quiet_end?: string | null;
         };
+        Option: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         OtpRequired: {
             status: components["schemas"]["OtpRequiredStatusEnum"];
             /** Format: uuid */
@@ -2081,6 +2272,16 @@ export interface components {
          * @enum {string}
          */
         OtpRequiredStatusEnum: "otp_required";
+        Overview: {
+            period: components["schemas"]["Period"];
+            totals: components["schemas"]["Counts"];
+            previous: components["schemas"]["Counts"];
+            activity: components["schemas"]["Activity"];
+            previous_activity: components["schemas"]["Activity"];
+            speed: components["schemas"]["Speed"];
+            reasons: components["schemas"]["ReasonRow"][];
+            definitions: components["schemas"]["Definition"][];
+        };
         PaginatedAppointmentList: {
             data: components["schemas"]["Appointment"][];
             meta: {
@@ -2272,6 +2473,20 @@ export interface components {
             currency?: string;
             locale?: string;
         };
+        Period: {
+            key: string;
+            label: string;
+            /** Format: date-time */
+            start: string;
+            /** Format: date-time */
+            end: string;
+            /** Format: date-time */
+            previous_start: string;
+            /** Format: date-time */
+            previous_end: string;
+            bucket: components["schemas"]["BucketEnum"];
+            time_zone: string;
+        };
         Pipeline: {
             /** Format: uuid */
             readonly id: string;
@@ -2380,6 +2595,19 @@ export interface components {
          * @enum {string}
          */
         ReasonKindEnum: "lost" | "disqualified";
+        ReasonRow: {
+            kind: components["schemas"]["ReasonRowKindEnum"];
+            /** Format: uuid */
+            reason_id: string | null;
+            label: string;
+            count: number;
+        };
+        /**
+         * @description * `lost` - lost
+         *     * `disqualified` - disqualified
+         * @enum {string}
+         */
+        ReasonRowKindEnum: "lost" | "disqualified";
         RefreshRequest: {
             /** @description Mobile apps only. Web apps use the cookie. */
             refresh_token?: string;
@@ -2394,6 +2622,13 @@ export interface components {
             replayed: number;
             processed: number;
             failed: number;
+        };
+        ReportOptions: {
+            owners: components["schemas"]["Option"][];
+            teams: components["schemas"]["Option"][];
+            projects: components["schemas"]["Option"][];
+            /** @description The viewer's reports scope: own, team, team_plus, projects or all. */
+            scope: string;
         };
         RevokedCount: {
             revoked: number;
@@ -2490,6 +2725,14 @@ export interface components {
             failed: number;
             ignored: number;
         };
+        Speed: {
+            /** @description Leads counted (imports are left out). */
+            leads: number;
+            called: number;
+            called_within_5_minutes: number;
+            median_first_call_seconds: number | null;
+            median_first_conversation_seconds: number | null;
+        };
         Stage: {
             /** Format: uuid */
             readonly id: string;
@@ -2540,6 +2783,38 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        TeamPerformance: {
+            period: components["schemas"]["Period"];
+            min_sample: number;
+            rows: components["schemas"]["TeamPerformanceRow"][];
+            totals: components["schemas"]["Counts"];
+            speed: components["schemas"]["Speed"];
+        };
+        TeamPerformanceRow: {
+            member: components["schemas"]["MemberRef"] | null;
+            /**
+             * Format: double
+             * @description 1.00 is average for this member's project mix.
+             */
+            index: number | null;
+            /** @description Has at least min_sample leads. */
+            ranked: boolean;
+            speed: components["schemas"]["Speed"];
+            leads: number;
+            contacted: number;
+            qualified: number;
+            qualified_by_delay: number;
+            qualified_total: number;
+            visits_done: number;
+            won: number;
+            lost: number;
+            disqualified: number;
+            lost_or_disqualified: number;
+            qualified_then_lost: number;
+            closed_without_contact: number;
+            not_worked: number;
+            open: number;
+        };
         TeamRequest: {
             name: string;
             description?: string;
@@ -2549,6 +2824,19 @@ export interface components {
             notification: components["schemas"]["Notification"];
             /** @description Signed-in browsers that will get the push. */
             devices: number;
+        };
+        Trend: {
+            period: components["schemas"]["Period"];
+            points: components["schemas"]["TrendPoint"][];
+        };
+        TrendPoint: {
+            /** Format: date */
+            start: string;
+            leads: number;
+            contacted: number;
+            qualified: number;
+            qualified_total: number;
+            won: number;
         };
         TryResult: {
             /** @description Incoming fields, flattened. */
@@ -4987,6 +5275,365 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["Reason"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reports_breakdown_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `source` - source
+                 *     * `project` - project
+                 *     * `owner` - owner
+                 *     * `city` - city
+                 */
+                dimension?: "source" | "project" | "owner" | "city";
+                /** @description For period=custom: the last day, included. */
+                end?: string;
+                /** @description A member id, or 'none' for unassigned leads. */
+                owner?: string;
+                /**
+                 * @description * `today` - Today
+                 *     * `yesterday` - Yesterday
+                 *     * `this_week` - This week
+                 *     * `last_7_days` - Last 7 days
+                 *     * `this_month` - This month
+                 *     * `last_month` - Last month
+                 *     * `last_30_days` - Last 30 days
+                 *     * `this_quarter` - This quarter
+                 *     * `this_year` - This year
+                 *     * `custom` - Custom
+                 */
+                period?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month" | "last_month" | "last_30_days" | "this_quarter" | "this_year" | "custom";
+                project?: string;
+                /**
+                 * @description * `meta_ads` - Meta ads
+                 *     * `google_ads` - Google ads
+                 *     * `website` - Website
+                 *     * `portal` - Listing portal
+                 *     * `whatsapp` - WhatsApp
+                 *     * `call` - Phone call
+                 *     * `walk_in` - Walk-in
+                 *     * `referral` - Referral
+                 *     * `partner` - Channel partner
+                 *     * `import` - Import
+                 *     * `api` - API
+                 *     * `manual` - Added by hand
+                 *     * `other` - Other
+                 */
+                source?: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+                /** @description For period=custom: the first day. */
+                start?: string;
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Breakdown"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reports_leads_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /**
+                 * @description * `source` - source
+                 *     * `project` - project
+                 *     * `owner` - owner
+                 *     * `city` - city
+                 */
+                dimension?: "source" | "project" | "owner" | "city";
+                /** @description For period=custom: the last day, included. */
+                end?: string;
+                /** @description The breakdown row; 'none' for blanks. */
+                key?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+                /**
+                 * @description * `leads` - leads
+                 *     * `contacted` - contacted
+                 *     * `qualified` - qualified
+                 *     * `qualified_by_delay` - qualified_by_delay
+                 *     * `qualified_total` - qualified_total
+                 *     * `visits_done` - visits_done
+                 *     * `won` - won
+                 *     * `lost` - lost
+                 *     * `disqualified` - disqualified
+                 *     * `lost_or_disqualified` - lost_or_disqualified
+                 *     * `qualified_then_lost` - qualified_then_lost
+                 *     * `closed_without_contact` - closed_without_contact
+                 *     * `not_worked` - not_worked
+                 *     * `open` - open
+                 */
+                metric?: "leads" | "contacted" | "qualified" | "qualified_by_delay" | "qualified_total" | "visits_done" | "won" | "lost" | "disqualified" | "lost_or_disqualified" | "qualified_then_lost" | "closed_without_contact" | "not_worked" | "open";
+                /** @description A member id, or 'none' for unassigned leads. */
+                owner?: string;
+                /**
+                 * @description * `today` - Today
+                 *     * `yesterday` - Yesterday
+                 *     * `this_week` - This week
+                 *     * `last_7_days` - Last 7 days
+                 *     * `this_month` - This month
+                 *     * `last_month` - Last month
+                 *     * `last_30_days` - Last 30 days
+                 *     * `this_quarter` - This quarter
+                 *     * `this_year` - This year
+                 *     * `custom` - Custom
+                 */
+                period?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month" | "last_month" | "last_30_days" | "this_quarter" | "this_year" | "custom";
+                project?: string;
+                /** @description A reason id, or 'none' for no reason given. */
+                reason?: string;
+                /**
+                 * @description * `meta_ads` - Meta ads
+                 *     * `google_ads` - Google ads
+                 *     * `website` - Website
+                 *     * `portal` - Listing portal
+                 *     * `whatsapp` - WhatsApp
+                 *     * `call` - Phone call
+                 *     * `walk_in` - Walk-in
+                 *     * `referral` - Referral
+                 *     * `partner` - Channel partner
+                 *     * `import` - Import
+                 *     * `api` - API
+                 *     * `manual` - Added by hand
+                 *     * `other` - Other
+                 */
+                source?: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+                /** @description For period=custom: the first day. */
+                start?: string;
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLeadList"];
+                };
+            };
+        };
+    };
+    reports_options_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["ReportOptions"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reports_overview_retrieve: {
+        parameters: {
+            query?: {
+                /** @description For period=custom: the last day, included. */
+                end?: string;
+                /** @description A member id, or 'none' for unassigned leads. */
+                owner?: string;
+                /**
+                 * @description * `today` - Today
+                 *     * `yesterday` - Yesterday
+                 *     * `this_week` - This week
+                 *     * `last_7_days` - Last 7 days
+                 *     * `this_month` - This month
+                 *     * `last_month` - Last month
+                 *     * `last_30_days` - Last 30 days
+                 *     * `this_quarter` - This quarter
+                 *     * `this_year` - This year
+                 *     * `custom` - Custom
+                 */
+                period?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month" | "last_month" | "last_30_days" | "this_quarter" | "this_year" | "custom";
+                project?: string;
+                /**
+                 * @description * `meta_ads` - Meta ads
+                 *     * `google_ads` - Google ads
+                 *     * `website` - Website
+                 *     * `portal` - Listing portal
+                 *     * `whatsapp` - WhatsApp
+                 *     * `call` - Phone call
+                 *     * `walk_in` - Walk-in
+                 *     * `referral` - Referral
+                 *     * `partner` - Channel partner
+                 *     * `import` - Import
+                 *     * `api` - API
+                 *     * `manual` - Added by hand
+                 *     * `other` - Other
+                 */
+                source?: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+                /** @description For period=custom: the first day. */
+                start?: string;
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Overview"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reports_team_retrieve: {
+        parameters: {
+            query?: {
+                /** @description For period=custom: the last day, included. */
+                end?: string;
+                min_sample?: number;
+                /** @description A member id, or 'none' for unassigned leads. */
+                owner?: string;
+                /**
+                 * @description * `today` - Today
+                 *     * `yesterday` - Yesterday
+                 *     * `this_week` - This week
+                 *     * `last_7_days` - Last 7 days
+                 *     * `this_month` - This month
+                 *     * `last_month` - Last month
+                 *     * `last_30_days` - Last 30 days
+                 *     * `this_quarter` - This quarter
+                 *     * `this_year` - This year
+                 *     * `custom` - Custom
+                 */
+                period?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month" | "last_month" | "last_30_days" | "this_quarter" | "this_year" | "custom";
+                project?: string;
+                /**
+                 * @description * `meta_ads` - Meta ads
+                 *     * `google_ads` - Google ads
+                 *     * `website` - Website
+                 *     * `portal` - Listing portal
+                 *     * `whatsapp` - WhatsApp
+                 *     * `call` - Phone call
+                 *     * `walk_in` - Walk-in
+                 *     * `referral` - Referral
+                 *     * `partner` - Channel partner
+                 *     * `import` - Import
+                 *     * `api` - API
+                 *     * `manual` - Added by hand
+                 *     * `other` - Other
+                 */
+                source?: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+                /** @description For period=custom: the first day. */
+                start?: string;
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["TeamPerformance"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    reports_trend_retrieve: {
+        parameters: {
+            query?: {
+                /** @description For period=custom: the last day, included. */
+                end?: string;
+                /** @description A member id, or 'none' for unassigned leads. */
+                owner?: string;
+                /**
+                 * @description * `today` - Today
+                 *     * `yesterday` - Yesterday
+                 *     * `this_week` - This week
+                 *     * `last_7_days` - Last 7 days
+                 *     * `this_month` - This month
+                 *     * `last_month` - Last month
+                 *     * `last_30_days` - Last 30 days
+                 *     * `this_quarter` - This quarter
+                 *     * `this_year` - This year
+                 *     * `custom` - Custom
+                 */
+                period?: "today" | "yesterday" | "this_week" | "last_7_days" | "this_month" | "last_month" | "last_30_days" | "this_quarter" | "this_year" | "custom";
+                project?: string;
+                /**
+                 * @description * `meta_ads` - Meta ads
+                 *     * `google_ads` - Google ads
+                 *     * `website` - Website
+                 *     * `portal` - Listing portal
+                 *     * `whatsapp` - WhatsApp
+                 *     * `call` - Phone call
+                 *     * `walk_in` - Walk-in
+                 *     * `referral` - Referral
+                 *     * `partner` - Channel partner
+                 *     * `import` - Import
+                 *     * `api` - API
+                 *     * `manual` - Added by hand
+                 *     * `other` - Other
+                 */
+                source?: "meta_ads" | "google_ads" | "website" | "portal" | "whatsapp" | "call" | "walk_in" | "referral" | "partner" | "import" | "api" | "manual" | "other";
+                /** @description For period=custom: the first day. */
+                start?: string;
+                team?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Trend"];
                         meta: Record<string, never>;
                     };
                 };

@@ -61,3 +61,16 @@ export type NotificationKind = Schemas["NotificationKindEnum"];
 export type NotificationSettings = Schemas["NotificationSettings"];
 export type NotificationSettingsUpdate = Schemas["NotificationSettingsUpdateRequest"];
 export type PushDevice = Schemas["Device"];
+
+export type ReportOverview = Schemas["Overview"];
+export type ReportCounts = Schemas["Counts"];
+export type ReportActivity = Schemas["Activity"];
+export type ReportSpeed = Schemas["Speed"];
+export type ReportPeriod = Schemas["Period"];
+export type ReportTrend = Schemas["Trend"];
+export type ReportTrendPoint = Schemas["TrendPoint"];
+export type ReportBreakdown = Schemas["Breakdown"];
+export type ReportBreakdownRow = Schemas["BreakdownRow"];
+export type TeamPerformance = Schemas["TeamPerformance"];
+export type TeamPerformanceRow = Schemas["TeamPerformanceRow"];
+export type ReportOptions = Schemas["ReportOptions"];

@@ -14,6 +14,7 @@ import { VisitsPage } from "../features/visits/VisitsPage";
 import { AppShell } from "../features/shell/AppShell";
 import { NotFound } from "../features/shell/NotFound";
 import { isLeadView, type LeadView } from "../lib/leadViews";
+import { readReportSearch, type ReportSearch } from "../lib/reports";
 import { safeRedirect } from "../lib/redirect";
 import { isVisitTab, type VisitTab } from "../lib/visitTabs";
 
@@ -22,6 +23,8 @@ const ImportPage = lazyRouteComponent(() => import("../features/intake/ImportPag
 const LeadSourcesPage = lazyRouteComponent(() => import("../features/intake/LeadSourcesPage"), "LeadSourcesPage");
 const LeadSourcePage = lazyRouteComponent(() => import("../features/intake/LeadSourcePage"), "LeadSourcePage");
 const DistributionPage = lazyRouteComponent(() => import("../features/distribution/DistributionPage"), "DistributionPage");
+const ReportsPage = lazyRouteComponent(() => import("../features/reports/ReportsPage"), "ReportsPage");
+const TeamPage = lazyRouteComponent(() => import("../features/reports/TeamPage"), "TeamPage");
 const NotificationSettingsPage = lazyRouteComponent(
   () => import("../features/notifications/NotificationSettingsPage"),
   "NotificationSettingsPage",
@@ -71,6 +74,19 @@ const visitsRoute = createRoute({
   }),
   component: VisitsPage,
 });
+// Report filters live in the URL too.
+const reportsRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports",
+  validateSearch: (search: Record<string, unknown>): ReportSearch => readReportSearch(search),
+  component: ReportsPage,
+});
+const teamReportRoute = createRoute({
+  getParentRoute: () => appRoute,
+  path: "/reports/team",
+  validateSearch: (search: Record<string, unknown>): ReportSearch => readReportSearch(search),
+  component: TeamPage,
+});
 const projectsRoute = createRoute({ getParentRoute: () => appRoute, path: "/projects", component: ProjectsPage });
 const membersRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/members", component: MembersPage });
 const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/workspace", component: WorkspaceSettingsPage });
@@ -100,6 +116,8 @@ const routeTree = rootRoute.addChildren([
     importRoute,
     leadRoute,
     visitsRoute,
+    reportsRoute,
+    teamReportRoute,
     projectsRoute,
     membersRoute,
     workspaceRoute,

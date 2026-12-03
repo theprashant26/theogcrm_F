@@ -24,6 +24,11 @@
   --og-danger: #b42335;
   --og-danger-soft: #fbeaec;
   --og-brand-deep: #2b1a3d;
+  /* Charts: two steps of one hue, checked with the dataviz validator against each surface. */
+  --og-chart-strong: #5b2a86;
+  --og-chart-soft: #a98bcf;
+  --og-chart-grid: #ece7f0;
+  --og-chart-axis: #c9c1cf;
 }
 
 [data-theme="dark"] {
@@ -44,6 +49,10 @@
   --og-danger: #f07a86;
   --og-danger-soft: #3a1c22;
   --og-brand-deep: #1f1330;
+  --og-chart-strong: #b794e6;
+  --og-chart-soft: #6b5194;
+  --og-chart-grid: #2e2836;
+  --og-chart-axis: #4a4252;
 }
 
 @theme inline {
@@ -64,6 +73,10 @@
   --color-danger: var(--og-danger);
   --color-danger-soft: var(--og-danger-soft);
   --color-brand-deep: var(--og-brand-deep);
+  --color-chart-strong: var(--og-chart-strong);
+  --color-chart-soft: var(--og-chart-soft);
+  --color-chart-grid: var(--og-chart-grid);
+  --color-chart-axis: var(--og-chart-axis);
 }
 
 @layer base {
