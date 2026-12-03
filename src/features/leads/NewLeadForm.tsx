@@ -50,7 +50,8 @@ export function NewLeadForm({ onCreated, onCancel }: Props) {
         budget: form.budget,
         notes: form.notes,
         next_follow_up_at: fromLocalInput(form.follow_up),
-        ...(canAssign && form.owner_id !== "me" ? { owner_id: form.owner_id === "none" ? null : form.owner_id } : {}),
+        ...(canAssign && form.owner_id === "rules" ? { auto_assign: true } : {}),
+        ...(canAssign && !["me", "rules"].includes(form.owner_id) ? { owner_id: form.owner_id === "none" ? null : form.owner_id } : {}),
       };
       return unwrapPage(api.POST("/api/v1/leads", { body }));
     },
@@ -107,6 +108,7 @@ export function NewLeadForm({ onCreated, onCancel }: Props) {
           {canAssign && (
             <Select label="Owner" value={form.owner_id} error={fieldError("owner_id")} onChange={(e) => set({ owner_id: e.target.value })}>
               <option value="me">Me</option>
+              <option value="rules">Let the distribution rules choose</option>
               {assignees
                 .filter((a) => a.id !== me?.membership?.id)
                 .map((a) => (

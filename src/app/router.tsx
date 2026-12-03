@@ -3,6 +3,8 @@ import { Outlet, createRootRoute, createRoute, createRouter } from "@tanstack/re
 import { LoginPage } from "../features/auth/LoginPage";
 import { HomePage } from "../features/home/HomePage";
 import { LeadPage } from "../features/leads/LeadPage";
+import { AvailabilityPage } from "../features/distribution/AvailabilityPage";
+import { DistributionPage } from "../features/distribution/DistributionPage";
 import { LeadsPage } from "../features/leads/LeadsPage";
 import { ProjectsPage } from "../features/projects/ProjectsPage";
 import { MembersPage } from "../features/settings/MembersPage";
@@ -56,11 +58,13 @@ const visitsRoute = createRoute({
 const projectsRoute = createRoute({ getParentRoute: () => appRoute, path: "/projects", component: ProjectsPage });
 const membersRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/members", component: MembersPage });
 const workspaceRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/workspace", component: WorkspaceSettingsPage });
+const distributionRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/distribution", component: DistributionPage });
+const availabilityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/availability", component: AvailabilityPage });
 const securityRoute = createRoute({ getParentRoute: () => appRoute, path: "/settings/security", component: SecurityPage });
 
 const routeTree = rootRoute.addChildren([
   loginRoute,
-  appRoute.addChildren([homeRoute, leadsRoute, leadRoute, visitsRoute, projectsRoute, membersRoute, workspaceRoute, securityRoute]),
+  appRoute.addChildren([homeRoute, leadsRoute, leadRoute, visitsRoute, projectsRoute, membersRoute, workspaceRoute, distributionRoute, availabilityRoute, securityRoute]),
 ]);
 
 export const router = createRouter({ routeTree, defaultNotFoundComponent: NotFound });

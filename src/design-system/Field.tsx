@@ -13,7 +13,7 @@ export function Field({ label, hint, error, className, id, ...rest }: Props) {
   const inputId = id ?? autoId;
   const describedBy = error ? `${inputId}-error` : hint ? `${inputId}-hint` : undefined;
   return (
-    <div className={cx("grid gap-1.5", className)}>
+    <div className={cx("grid content-start gap-1.5", className)}>
       <label htmlFor={inputId} className="text-sm font-medium text-ink">
         {label}
         {rest.required && <span className="text-muted"> *</span>}

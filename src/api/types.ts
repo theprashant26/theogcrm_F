@@ -35,3 +35,10 @@ export type Appointment = Schemas["Appointment"];
 export type AppointmentStatus = Schemas["AppointmentStatusEnum"];
 export type AppointmentKind = Schemas["AppointmentKindEnum"];
 export type VisitSummary = Schemas["VisitSummary"];
+
+export type AssignmentRule = Schemas["AssignmentRule"];
+export type AssignmentRuleInput = Schemas["AssignmentRuleInputRequest"];
+export type RuleMember = Schemas["RuleMember"];
+export type Strategy = Schemas["StrategyEnum"];
+export type Preview = Schemas["Preview"];
+export type Availability = Schemas["Availability"];

@@ -11,7 +11,7 @@ export function Select({ label, error, className, id, children, ...rest }: Selec
   const autoId = useId();
   const selectId = id ?? autoId;
   return (
-    <div className={cx("grid gap-1.5", className)}>
+    <div className={cx("grid content-start gap-1.5", className)}>
       {label && (
         <label htmlFor={selectId} className="text-sm font-medium text-ink">
           {label}
@@ -32,7 +32,7 @@ export function Textarea({ label, hint, error, className, id, ...rest }: Textare
   const autoId = useId();
   const areaId = id ?? autoId;
   return (
-    <div className={cx("grid gap-1.5", className)}>
+    <div className={cx("grid content-start gap-1.5", className)}>
       {label && (
         <label htmlFor={areaId} className="text-sm font-medium text-ink">
           {label}

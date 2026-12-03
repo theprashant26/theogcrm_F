@@ -241,11 +241,15 @@ function Owner({ lead }: { lead: Lead }) {
     onSuccess: cache.put,
   });
   const options = lead.owner && !assignees.some((a) => a.id === lead.owner?.id) ? [lead.owner, ...assignees] : assignees;
+  const runRules = useMutation({
+    mutationFn: () => unwrap(api.POST("/api/v1/leads/{lead_id}/auto-assign", { params: { path: { lead_id: lead.id } } })),
+    onSuccess: cache.put,
+  });
 
   return (
     <Panel title="Owner">
       <div className="grid gap-3 px-5 py-4">
-        {assign.error && <Alert>{errorMessage(assign.error)}</Alert>}
+        {(assign.error || runRules.error) && <Alert>{errorMessage(assign.error ?? runRules.error)}</Alert>}
         <div className="flex flex-wrap items-end gap-2">
           <Select label="Owned by" className="min-w-0 flex-1" value={ownerId} onChange={(e) => setOwnerId(e.target.value)}>
             {(canUnassign || !lead.owner) && <option value="none">Unassigned</option>}
@@ -260,6 +264,11 @@ function Owner({ lead }: { lead: Lead }) {
             Assign
           </Button>
         </div>
+        {canUnassign && (
+          <Button variant="ghost" size="sm" className="justify-self-start" busy={runRules.isPending} onClick={() => runRules.mutate()}>
+            Let the distribution rules choose
+          </Button>
+        )}
       </div>
     </Panel>
   );

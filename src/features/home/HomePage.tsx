@@ -11,6 +11,7 @@ import { SCOPE_LABEL, can, scopeOf, type Scope } from "../../lib/can";
 import { greeting, longDate, timeAgo } from "../../lib/format";
 import { VISIT_KIND_LABEL, VISIT_STATUS_LABEL, timeOfDay } from "../../lib/activities";
 import { followUpLabel } from "../../lib/leads";
+import { ClaimQueue } from "../distribution/ClaimQueue";
 import { LEAD_VIEWS, type LeadView } from "../../lib/leadViews";
 
 export function HomePage() {
@@ -84,6 +85,7 @@ function WorkToday() {
           {figure(s?.calls_today)}
         </div>
       </div>
+      <ClaimQueue />
       {(visits.data?.data.length ?? 0) > 0 && (
         <Panel
           title="My visits today"

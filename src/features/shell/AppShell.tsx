@@ -1,5 +1,5 @@
 import { Link, Navigate, Outlet, useLocation } from "@tanstack/react-router";
-import { Building2, CalendarCheck, LogOut, Menu, Settings2, ShieldCheck, Sun, Target, Users, X } from "lucide-react";
+import { Building2, CalendarCheck, Clock, LogOut, Menu, Settings2, ShieldCheck, Shuffle, Sun, Target, Users, X } from "lucide-react";
 import { useState } from "react";
 
 import type { Me } from "../../api/types";
@@ -102,6 +102,8 @@ function Sidebar({ me, className, onNavigate, children }: { me: Me; className?: 
       label: "Settings",
       items: [
         { to: "/settings/members" as const, label: "Members", Icon: Users, show: can(me, "members", "view") },
+        { to: "/settings/distribution" as const, label: "Distribution", Icon: Shuffle, show: can(me, "assignment", "configure") },
+        { to: "/settings/availability" as const, label: "My availability", Icon: Clock, show: can(me, "leads", "edit") },
         { to: "/settings/workspace" as const, label: "Workspace", Icon: Settings2, show: true },
         { to: "/settings/security" as const, label: "Security", Icon: ShieldCheck, show: true },
       ],

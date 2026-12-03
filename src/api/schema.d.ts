@@ -68,6 +68,71 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/assignment-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assignment_rules_list"];
+        put?: never;
+        post: operations["assignment_rules_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["assignment_rules_retrieve"];
+        put?: never;
+        post?: never;
+        delete: operations["assignment_rules_destroy"];
+        options?: never;
+        head?: never;
+        patch: operations["assignment_rules_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/assignment-rules/{rule_id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description How the next N leads would be shared out today, without assigning anything. */
+        post: operations["assignment_rules_preview_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/assignment-rules/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["assignment_rules_order_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/login": {
         parameters: {
             query?: never;
@@ -244,6 +309,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/availability/{member_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: operations["availability_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/availability/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["availability_me_retrieve"];
+        put: operations["availability_me_update"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -325,6 +422,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/leads/{lead_id}/auto-assign": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Runs the distribution rules on one lead (for members who can assign every lead). */
+        post: operations["leads_auto_assign_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads/{lead_id}/calls": {
         parameters: {
             query?: never;
@@ -335,6 +449,22 @@ export interface paths {
         get: operations["leads_calls_list"];
         put?: never;
         post: operations["leads_calls_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/{lead_id}/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["leads_claim_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -398,6 +528,23 @@ export interface paths {
         };
         /** @description The members this person may hand leads to. */
         get: operations["leads_assignees_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/leads/claimable": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Leads waiting in claim queues you take from. Contact details stay hidden until claimed. */
+        get: operations["leads_claimable_list"];
         put?: never;
         post?: never;
         delete?: never;
@@ -784,6 +931,59 @@ export interface components {
              */
             owner_id: string | null;
         };
+        AssignmentRule: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            is_active: boolean;
+            /** Format: int64 */
+            order: number;
+            strategy: components["schemas"]["StrategyEnum"];
+            readonly projects: components["schemas"]["ProjectRef"][];
+            readonly sources: components["schemas"]["SourceEnum"][];
+            readonly cities: string[];
+            readonly days: number[];
+            /** Format: time */
+            hours_start: string | null;
+            /** Format: time */
+            hours_end: string | null;
+            /** @description Send returning contacts to whoever handled them before. */
+            sticky: boolean;
+            /**
+             * Format: int64
+             * @description Reassign if not worked within this time.
+             */
+            sla_minutes: number | null;
+            /** Format: int64 */
+            max_reassignments: number;
+            readonly fallback_owner: components["schemas"]["MemberRef"] | null;
+            readonly members: components["schemas"]["RuleMember"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        AssignmentRuleInputRequest: {
+            name: string;
+            /** @default true */
+            is_active?: boolean;
+            /** @default round_robin */
+            strategy?: components["schemas"]["StrategyEnum"];
+            project_ids?: string[];
+            sources?: components["schemas"]["SourceEnum"][];
+            cities?: string[];
+            days?: number[];
+            /** Format: time */
+            hours_start?: string | null;
+            /** Format: time */
+            hours_end?: string | null;
+            /** @default true */
+            sticky?: boolean;
+            sla_minutes?: number | null;
+            /** @default 1 */
+            max_reassignments?: number;
+            /** Format: uuid */
+            fallback_owner_id?: string | null;
+            members?: components["schemas"]["RuleMemberInputRequest"][];
+        };
         Authenticated: {
             status: components["schemas"]["AuthenticatedStatusEnum"];
             access_token: string;
@@ -798,6 +998,30 @@ export interface components {
          * @enum {string}
          */
         AuthenticatedStatusEnum: "authenticated";
+        Availability: {
+            /**
+             * Format: date-time
+             * @description On leave until this time.
+             */
+            away_until: string | null;
+            work_days: number[];
+            /** Format: time */
+            work_start: string | null;
+            /** Format: time */
+            work_end: string | null;
+        };
+        AvailabilityRequest: {
+            /**
+             * Format: date-time
+             * @description On leave until this time.
+             */
+            away_until?: string | null;
+            work_days?: number[];
+            /** Format: time */
+            work_start?: string | null;
+            /** Format: time */
+            work_end?: string | null;
+        };
         Call: {
             /** Format: uuid */
             readonly id: string;
@@ -990,6 +1214,11 @@ export interface components {
              * @description Leave out to own the lead yourself.
              */
             owner_id?: string | null;
+            /**
+             * @description Let the distribution rules choose the owner (leave owner_id out).
+             * @default false
+             */
+            auto_assign?: boolean;
             /** Format: date-time */
             next_follow_up_at?: string | null;
             custom?: {
@@ -1179,6 +1408,29 @@ export interface components {
             host_id?: string | null;
             notes?: string;
         };
+        PatchedAssignmentRuleInputRequest: {
+            name?: string;
+            /** @default true */
+            is_active?: boolean;
+            /** @default round_robin */
+            strategy?: components["schemas"]["StrategyEnum"];
+            project_ids?: string[];
+            sources?: components["schemas"]["SourceEnum"][];
+            cities?: string[];
+            days?: number[];
+            /** Format: time */
+            hours_start?: string | null;
+            /** Format: time */
+            hours_end?: string | null;
+            /** @default true */
+            sticky?: boolean;
+            sla_minutes?: number | null;
+            /** @default 1 */
+            max_reassignments?: number;
+            /** Format: uuid */
+            fallback_owner_id?: string | null;
+            members?: components["schemas"]["RuleMemberInputRequest"][];
+        };
         PatchedLeadSettingsRequest: {
             qualify_by_delay_enabled?: boolean;
             qualify_by_delay_hours?: number;
@@ -1246,6 +1498,21 @@ export interface components {
             name: string;
             is_default: boolean;
             readonly stages: components["schemas"]["Stage"][];
+        };
+        Preview: {
+            members: components["schemas"]["PreviewMember"][];
+            /** @description Paused, away or off shift now. */
+            unavailable: components["schemas"]["MemberRef"][];
+            /** @description Leads that would stay unassigned. */
+            waiting: number;
+        };
+        PreviewMember: {
+            member: components["schemas"]["MemberRef"];
+            already_today: number;
+            would_get: number;
+        };
+        PreviewRequestRequest: {
+            count: number;
         };
         Project: {
             /** Format: uuid */
@@ -1351,6 +1618,26 @@ export interface components {
             permissions?: unknown;
             field_rules?: unknown;
         };
+        RuleMember: {
+            member: components["schemas"]["MemberRef"];
+            is_active: boolean;
+            daily_quota: number | null;
+            daily_cap: number | null;
+            assigned_today: number;
+            /** @description False when paused, away or off shift right now. */
+            available: boolean;
+        };
+        RuleMemberInputRequest: {
+            /** Format: uuid */
+            member_id: string;
+            /** @default true */
+            is_active?: boolean;
+            daily_quota?: number | null;
+            daily_cap?: number | null;
+        };
+        RuleOrderRequest: {
+            rule_ids: string[];
+        };
         Session: {
             /** Format: uuid */
             readonly id: string;
@@ -1415,6 +1702,14 @@ export interface components {
          * @enum {string}
          */
         StepUpResultStatusEnum: "otp_required" | "not_required" | "verified";
+        /**
+         * @description * `round_robin` - Round robin
+         *     * `weighted` - Daily quotas
+         *     * `least_loaded` - Fewest open leads
+         *     * `claim` - Claim queue
+         * @enum {string}
+         */
+        StrategyEnum: "round_robin" | "weighted" | "least_loaded" | "claim";
         Team: {
             /** Format: uuid */
             readonly id: string;
@@ -1622,6 +1917,180 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["VisitSummary"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_list: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssignmentRule"][];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignmentRuleInputRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssignmentRule"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssignmentRule"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_destroy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No response body */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    assignment_rules_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedAssignmentRuleInputRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssignmentRule"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_preview_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreviewRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Preview"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    assignment_rules_order_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RuleOrderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["AssignmentRule"][];
                         meta: Record<string, never>;
                     };
                 };
@@ -1882,6 +2351,82 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["StepUpResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    availability_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                member_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Availability"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    availability_me_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Availability"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    availability_me_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AvailabilityRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Availability"];
                         meta: Record<string, never>;
                     };
                 };
@@ -2149,6 +2694,30 @@ export interface operations {
             };
         };
     };
+    leads_auto_assign_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
     leads_calls_list: {
         parameters: {
             query?: never;
@@ -2198,6 +2767,30 @@ export interface operations {
                 content: {
                     "application/json": {
                         data: components["schemas"]["CallResult"];
+                        meta: Record<string, never>;
+                    };
+                };
+            };
+        };
+    };
+    leads_claim_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lead_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["Lead"];
                         meta: Record<string, never>;
                     };
                 };
@@ -2307,6 +2900,30 @@ export interface operations {
                         data: components["schemas"]["MemberRef"][];
                         meta: Record<string, never>;
                     };
+                };
+            };
+        };
+    };
+    leads_claimable_list: {
+        parameters: {
+            query?: {
+                /** @description The pagination cursor value. */
+                cursor?: string;
+                /** @description Number of results to return per page. */
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedLeadList"];
                 };
             };
         };

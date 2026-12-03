@@ -67,6 +67,9 @@ function TimelineItem({ event, last }: { event: LeadEvent; last: boolean }) {
       <span className={cx("relative mt-1.5 size-[11px] shrink-0 rounded-full ring-4 ring-surface", DOT[event.kind] ?? "bg-muted")} />
       <div className="min-w-0 flex-1">
         <p className="text-sm text-ink">{describeEvent(event)}</p>
+        {typeof (event.data as { reason?: unknown }).reason === "string" && (
+          <p className="mt-0.5 text-[13px] text-muted">{(event.data as { reason: string }).reason}</p>
+        )}
         {event.text && (
           <p className={cx("mt-1 text-sm whitespace-pre-wrap text-ink", event.kind === "note" && "rounded-lg bg-canvas px-3 py-2")}>{event.text}</p>
         )}
