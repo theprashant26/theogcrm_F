@@ -1,0 +1,5 @@
+# Store text with LF so the Linux servers and every editor agree.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.woff2 binary

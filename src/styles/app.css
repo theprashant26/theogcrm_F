@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/* Dark mode follows data-theme on <html>, set before first paint by index.html. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Aubergine palette. Text and buttons meet WCAG AA in both themes;
+   the gold accent is for fills and marks, not small text. */
+:root {
+  color-scheme: light;
+  --og-canvas: #f7f5f2;
+  --og-surface: #ffffff;
+  --og-sidebar: #f1edf4;
+  --og-ink: #1d1823;
+  --og-muted: #6e6676;
+  --og-line: #e6e1ea;
+  --og-primary: #5b2a86;
+  --og-primary-hover: #4a2170;
+  --og-on-primary: #ffffff;
+  --og-primary-soft: #efe7f7;
+  --og-accent: #b8862b;
+  --og-success: #1e7a4f;
+  --og-warning: #a86100;
+  --og-danger: #b42335;
+  --og-danger-soft: #fbeaec;
+  --og-brand-deep: #2b1a3d;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --og-canvas: #131016;
+  --og-surface: #1b171f;
+  --og-sidebar: #17131b;
+  --og-ink: #eeeaf2;
+  --og-muted: #a69eaf;
+  --og-line: #2e2836;
+  --og-primary: #b794e6;
+  --og-primary-hover: #c6a8ec;
+  --og-on-primary: #1b1026;
+  --og-primary-soft: #2a2136;
+  --og-accent: #d8b062;
+  --og-success: #4cc38a;
+  --og-warning: #f0b35a;
+  --og-danger: #f07a86;
+  --og-danger-soft: #3a1c22;
+  --og-brand-deep: #1f1330;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --color-canvas: var(--og-canvas);
+  --color-surface: var(--og-surface);
+  --color-sidebar: var(--og-sidebar);
+  --color-ink: var(--og-ink);
+  --color-muted: var(--og-muted);
+  --color-line: var(--og-line);
+  --color-primary: var(--og-primary);
+  --color-primary-hover: var(--og-primary-hover);
+  --color-on-primary: var(--og-on-primary);
+  --color-primary-soft: var(--og-primary-soft);
+  --color-accent: var(--og-accent);
+  --color-success: var(--og-success);
+  --color-warning: var(--og-warning);
+  --color-danger: var(--og-danger);
+  --color-danger-soft: var(--og-danger-soft);
+  --color-brand-deep: var(--og-brand-deep);
+}
+
+@layer base {
+  html {
+    background: var(--og-canvas);
+    color: var(--og-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+  }
+  :focus-visible {
+    outline: 2px solid var(--og-primary);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--og-primary-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
